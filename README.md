@@ -1,6 +1,7 @@
 # Business2Financial (B2F)
 
 > 从业务 rawdata 到财务模型的自动化工具包，面向公司财务工作者。  
+> **v2 核心**：模板 + archetype 驱动的「原始业务数据 → 商业模型」流水线（detect/map/extract/model/report）。  
 > **Skill 架构**：核心分析 + 13 个按需加载的分析技能。
 
 ## 快速开始
@@ -99,15 +100,53 @@ b2f init --company "XX" --sales sales.csv --skip-llm
 五、净利润            683,558    791,038    967,321  ...
 ```
 
+## v2 流水线：原始业务数据 → 商业模型（模板 + archetype 驱动）
+
+重设计的核心一步，五阶段独立可维护，各环节只读上一阶段落盘工件，改任一环节不牵连其他。
+
+```
+原始 rawdata（xlsx/csv，非标准化）
+  │  [1] detect — 识别商业模式（低置信自动问诊确认）
+  │  [2] map    — 按模板数据需求自动列映射
+  │  [3] extract— 标准化为 bundle（状态语义从模板读取，信息无损）
+  │  [4] model  — 按 archetype 驱动构建商业模型
+  ▼  [5] report — 按 archetype 输出 Excel/JSON
+商业模型
+```
+
+```bash
+# 一键全流程
+b2f pipeline --data 企业业务数据.xlsx --company 华强机电
+
+# 分步（各自可单独跑）
+b2f detect --data 企业业务数据.xlsx                      # 识别（含问诊）
+b2f map --data 企业业务数据.xlsx --model industrial_distribution   # 列映射
+b2f extract --data 企业业务数据.xlsx --mapping output/projects/xxx_mapping.json --company XX
+b2f model --data 企业业务数据.xlsx --mapping output/projects/xxx_mapping.json --company XX
+b2f report --model-json output/projects/XX_商业模型.json
+```
+
+问诊三档模式（`--consult-mode`）：
+- `interactive`（默认）— 低置信时终端出题确认，答后自动重排候选
+- `non_interactive` — 低置信取 top1 + 降级标记
+- `no_consult` — 完全跳过
+
+**商业模式模板库**（`b2f/business_models/`）双层结构：
+- `templates/*.yaml`（25 个）— 识别信号 + 数据需求 + 状态语义
+- `archetypes/*.yaml`（9 个）— 收入公式 + 核心驱动变量 + 成本/客群/漏斗分析规格
+- 引擎按模板 taxonomy 解析 archetype 分发分析（分销看产品毛利/回款，SaaS 看 MRR/流失，项目制看单项目损益）
+
 ## CLI 命令
 
 | 命令 | 说明 |
 |------|------|
 | `b2f init` | 首次配置（LLM 问诊） |
 | `b2f run` | 核心分析（BM + Deep-dive） |
+| `b2f detect / map / extract / model / report` | **v2 流水线五步** |
+| `b2f pipeline` | v2 一键全流程 |
 | `b2f skill list` | 列出所有技能 |
 | `b2f skill run <id>` | 运行指定技能 |
-| `b2f full` | 一键全流程 |
+| `b2f full` | 一键全流程（v1） |
 | `b2f tax` | 税务分析 |
 | `b2f calibrate` | 校准核心假设 |
 | `b2f config list/get/set` | 配置管理 |
@@ -135,38 +174,36 @@ b2f config set --company "XX" --key industry --value "manufacturing"
 ```
 Business2Financial/
 ├── b2f/
-│   ├── cli.py               # 命令行入口
+│   ├── cli.py               # 命令行入口（含 v2 五命令）
 │   ├── config.py             # 配置 + 行业参数
 │   ├── llm.py                # LLM API 抽象层
 │   ├── project.py            # 项目配置管理
 │   ├── loaders/              # 数据加载
-│   ├── models/               # 13 个分析模型
-│   │   ├── business_model.py
-│   │   ├── financial_model.py
-│   │   ├── sensitivity.py
-│   │   ├── rolling_forecast.py
-│   │   ├── tax.py
-│   │   ├── monte_carlo.py
-│   │   ├── calibration.py
-│   │   ├── cvp.py
-│   │   ├── ue.py
-│   │   ├── hr_analytics.py
-│   │   ├── budget_dashboard.py
-│   │   ├── financial_statements.py
-│   │   ├── deep_dives.py
-│   │   ├── dimensions.py
-│   │   └── assumptions.py
+│   │   ├── rawdata_loader.py
+│   │   └── erp_loader.py     # v2: 按映射+模板状态语义标准化
+│   ├── business_models/      # ★ v2 商业模式模板库（双层）
+│   │   ├── templates/*.yaml  #   25 个模板（识别信号+数据需求+状态语义）
+│   │   ├── archetypes/*.yaml #   9 个分析原型（收入/成本/客群/漏斗规格）
+│   │   ├── registry.py       #   加载 + 模板→原型映射
+│   │   └── _schema.yaml / _archetype_schema.yaml
+│   ├── models/               # 分析模型
+│   │   ├── business_model_detector.py  # v2: 识别
+│   │   ├── detect_consult.py           # v2: 问诊闸门
+│   │   ├── automapper.py               # v2: 列映射
+│   │   ├── business_model_engine.py    # v2: ★ archetype 驱动引擎
+│   │   ├── business_model.py / financial_model.py / sensitivity.py
+│   │   ├── rolling_forecast.py / tax.py / monte_carlo.py
+│   │   ├── calibration.py / cvp.py / ue.py / hr_analytics.py
+│   │   ├── budget_dashboard.py / financial_statements.py
+│   │   ├── deep_dives.py / dimensions.py / assumptions.py
+│   │   └── revenue_model.py  # v1 引擎（兼容保留）
 │   ├── skills/               # 技能注册 + 实现
-│   │   ├── registry.py
-│   │   ├── init_skill.py
-│   │   ├── questionnaire.py
-│   │   ├── tax_skill.py
-│   │   ├── dashboard.py
-│   │   └── qa_logger.py
+│   │   ├── registry.py / init_skill.py / questionnaire.py
+│   │   ├── tax_skill.py / dashboard.py / qa_logger.py
 │   └── reports/              # 报表生成
-│       ├── excel_report.py
-│       ├── split_report.py
-│       └── table_registry.py
+│       ├── business_model_report.py  # v2: 按 archetype 输出
+│       ├── excel_report.py / split_report.py / table_registry.py
+├── examples/                # 示例数据（demo csv + ERP 模拟表）
 ├── requirements.txt
 └── README.md
 ```
