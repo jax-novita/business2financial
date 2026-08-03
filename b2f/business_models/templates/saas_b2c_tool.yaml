@@ -1,0 +1,78 @@
+id: saas_b2c_tool
+name: B2C SaaS / Consumer Tool
+name_zh: B2C 工具/SaaS
+
+taxonomy:
+  class: product
+  customer: b2c
+  revenue_model: subscription
+  industry_tags: [software, tech, internet, consumer, education]
+
+description: >-
+  Provides software tools or services directly to individual consumers,
+  often through freemium models with premium subscriptions. High volume,
+  low per-user revenue model.
+description_zh: >-
+  向个人消费者提供软件工具或服务，通常采用 Freemium (免费+增值) 模式。
+  用户基数大，单个用户收入低，依赖规模效应。
+
+signals:
+  - "用户基数大（万到亿级），但付费转化率低（1-10%）"
+  - "ARPU 低（月均几元到几十元）"
+  - "纯线上获客，依赖应用商店/社交媒体/口碑传播"
+  - "毛利率极高（80%+），边际成本趋近于零"
+  - "留存率是关键——DAU/MAU 是核心指标"
+  - "免费用户运营成本是隐性成本"
+  - "收入季节性不明显"
+  - "竞争壁垒较低，切换成本小"
+
+examples:
+  - "Notion（个人版）"
+  - "Canva（免费用户）"
+  - "印象笔记 (Evernote)"
+  - "WPS 个人会员"
+  - "百度网盘"
+
+typical_sections:
+  - "订阅/会员收入"
+  - "广告收入"
+  - "增值服务收入"
+
+revenue:
+  logic: "免费基础功能 + 付费高级功能/容量/去广告，按周期自动扣费"
+  logic_zh: "免费基础功能 + 付费高级功能/容量/去广告，按周期自动扣费"
+  recurring_pct_range: [0.70, 1.0]
+  concentration_typical: low
+  unit: per_seat_per_month
+  typical_growth_driver: user_base
+  secondary_drivers: [arpu, expansion_revenue]
+
+cost:
+  logic: "服务器和带宽是主要成本，支付渠道费次之"
+  logic_zh: "服务器和带宽是主要成本，支付渠道费次之"
+  typical_cogs_rate: 0.18
+  cogs_range: [0.10, 0.30]
+  cogs_drivers: ["服务器/带宽", "支付渠道费", "免费用户运营"]
+  gross_margin_quality: high_sustainable
+  marginal_cost: near_zero
+
+expense_norms:
+  sales_marketing: [0.15, 0.30]
+  rd: [0.15, 0.30]
+  g_and_a: [0.05, 0.10]
+
+unit_economics:
+  revenue_unit: "每付费用户每月收入 (ARPPU)"
+  has_cac: true
+  has_ltv: true
+  has_payback_period: false
+  has_churn: true
+  typical_ltv_cac: [3.0, 5.0]
+  typical_cac_payback: null
+
+benchmarks:
+  gross_margin: 0.80
+  operating_margin: 0.05
+  revenue_per_employee: 600000
+
+recommended_deep_dives: []

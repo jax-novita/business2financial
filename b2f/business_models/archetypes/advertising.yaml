@@ -1,0 +1,82 @@
+id: advertising
+name: Advertising Platform
+name_zh: 广告/流量变现
+
+taxonomy_match:
+  revenue_model: advertising
+  customer: [mixed, marketplace_multi, b2c]
+
+revenue:
+  logic_zh: "流量变现：广告库存 × 填充率 × 单价（CPM/CPC）。"
+  formula_zh: "收入 = 可售广告库存 × 填充率 × CPM ÷ 1000"
+  mode: ad_based
+  layers: [gross, valid, collected]
+  core_drivers:
+    - name: audience_size
+      zh: 受众规模
+      desc: "MAU/DAU 或广告触达用户数；流量的基础。"
+      source: users / impressions
+    - name: ad_inventory
+      zh: 广告库存
+      desc: "可售广告位展示量；受用户量与广告位密度驱动。"
+      source: impressions
+    - name: fill_rate
+      zh: 填充率
+      desc: "实际售出/可售广告位比例。"
+      source: sold_impressions / impressions
+    - name: cpm
+      zh: 千次展示收入 eCPM
+      desc: "每千次展示的变现效率；受人群/竞价/效果驱动。"
+      source: revenue / impressions * 1000
+  key_metrics:
+    - name: ad_revenue
+      zh: 广告收入
+      formula: "Σ 各广告位/活动收入"
+    - name: ecpm
+      zh: 千次收入 eCPM
+      formula: "广告收入 / 展示量 × 1000"
+      benchmark: [5, 100]
+    - name: fill_rate
+      zh: 填充率
+      formula: "售出展示 / 总展示"
+      benchmark: [0.70, 0.95]
+    - name: ctr
+      zh: 点击率
+      formula: "点击 / 展示"
+      benchmark: [0.005, 0.03]
+    - name: gross_margin
+      zh: 毛利率
+      formula: "（广告收入 - 流量/内容成本）/ 广告收入"
+      benchmark: [0.60, 0.85]
+
+cost:
+  logic_zh: "流量/内容/带宽成本为主；获客（用户增长）成本高。"
+  cogs_source: content_cost
+  margin_benchmark: [0.60, 0.85]
+  margin_quality: high_but_competitive
+
+customer:
+  dimensions: [advertiser_type, campaign, channel]
+  metrics:
+    - name: ad_revenue
+      zh: 广告收入
+      desc: "按广告主/活动/渠道拆分"
+    - name: ecpm
+      zh: 千次收入
+      desc: "变现效率核心指标"
+    - name: ctr
+      zh: 点击率
+      desc: "广告效果指标"
+    - name: advertiser_concentration
+      zh: 广告主集中度
+      desc: "Top 广告主收入占比；大客户依赖风险"
+    - name: audience_growth
+      zh: 受众增长
+      desc: "MAU/DAU 增速，流量底盘"
+
+funnel:
+  source: traffic_events
+  stages: [曝光, 点击, 转化, 复投]
+  key_metric_zh: "曝光→点击率 CTR + 点击→转化率 + 广告主复投率"
+
+data_views: [campaigns, impressions, clicks, users, orders]

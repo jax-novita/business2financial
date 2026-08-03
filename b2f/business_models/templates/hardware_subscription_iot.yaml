@@ -1,0 +1,80 @@
+id: hardware_subscription_iot
+name: Hardware + Subscription (IoT)
+name_zh: 硬件 + 订阅 (IoT)
+
+taxonomy:
+  class: hybrid
+  customer: mixed
+  revenue_model: mixed
+  industry_tags: [hardware, iot, software, consumer, industrial, tech]
+
+description: >-
+  Sells physical hardware devices that connect to a cloud service.
+  Revenue comes from the hardware sale (one-time) plus recurring
+  subscription fees for the cloud service, data access, or premium features.
+description_zh: >-
+  销售联网硬件设备，同时按月/年收取云服务或高级功能订阅费。
+  收入混合：一次性硬件收入 + 经常性服务收入。硬件是获客入口，
+  服务/订阅是长期价值来源。
+
+signals:
+  - "毛利率中等（硬件 20-40%，服务 60-80%）"
+  - "综合毛利率取决于硬件和订阅的收入比例"
+  - "硬件销售波动大（产品周期），订阅收入稳定增长"
+  - "订阅转化率和续费率是核心指标"
+  - "设备激活率和使用频次是运营 KPI"
+  - "产品更新换代节奏影响硬件销售周期"
+  - "研发投入涉及硬件和软件两个方向"
+  - "用户粘性与设备保有量正相关"
+
+examples:
+  - "特斯拉（FSD 订阅）"
+  - "小米（硬件+互联网服务）"
+  - "Garmin（运动手表+订阅）"
+  - "大疆（无人机+保险/云服务）"
+  - "智能门锁/安防相机（云存储订阅）"
+
+typical_sections:
+  - "硬件产品收入"
+  - "配件/耗材收入"
+  - "订阅/会员收入"
+  - "增值服务收入"
+
+revenue:
+  logic: "硬件按台销售一次性确认收入；服务按周期（月/年）自动续费"
+  logic_zh: "硬件按台销售一次性确认收入；服务按周期（月/年）自动续费"
+  recurring_pct_range: [0.15, 0.45]
+  concentration_typical: low
+  unit: per_unit
+  typical_growth_driver: user_base
+  secondary_drivers: [new_customers, expansion_revenue]
+
+cost:
+  logic: "硬件 BOM + 制造费用 + 云服务基础设施"
+  logic_zh: "硬件 BOM + 制造费用 + 云服务基础设施"
+  typical_cogs_rate: 0.55
+  cogs_range: [0.40, 0.70]
+  cogs_drivers: ["硬件物料 (BOM)", "制造成本", "服务器/带宽", "物流"]
+  gross_margin_quality: moderate_stable
+  marginal_cost: per_unit_const
+
+expense_norms:
+  sales_marketing: [0.10, 0.20]
+  rd: [0.10, 0.22]
+  g_and_a: [0.05, 0.10]
+
+unit_economics:
+  revenue_unit: "每设备终身价值 (device LTV)"
+  has_cac: true
+  has_ltv: true
+  has_payback_period: true
+  has_churn: true
+  typical_ltv_cac: [4.0, 8.0]
+  typical_cac_payback: 18
+
+benchmarks:
+  gross_margin: 0.45
+  operating_margin: 0.08
+  revenue_per_employee: 500000
+
+recommended_deep_dives: []

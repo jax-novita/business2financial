@@ -1,0 +1,69 @@
+id: commodity_trading
+name: Bulk Commodity Trading
+name_zh: 大宗贸易
+
+taxonomy:
+  class: resale
+  customer: b2b
+  revenue_model: one_time
+  industry_tags: [manufacturing, energy, agriculture, materials, wholesale]
+
+description: >-
+  Trades bulk commodities such as raw materials, energy products, agricultural
+  products, or chemicals. Revenue comes from arbitrage, volume, and supply chain
+  efficiency rather than processing or value addition.
+description_zh: >-
+  大宗商品贸易，交易原材料、能源、农产品、化工品等标准化大宗商品。
+  核心盈利来自价格差、规模和供应链效率，而非加工增值。
+
+signals:
+  - "毛利率极低（2-10%）"
+  - "单笔交易金额大（万级至亿级）"
+  - "客户数很少，但每个客户交易频次高"
+  - "价格波动对盈亏影响巨大"
+  - "资金占用大，周转率是关键"
+  - "收入季节性不明显，但受大宗商品周期影响"
+  - "几乎没有研发费用"
+
+examples:
+  - "嘉能可 (Glencore)"
+  - "托克 (Trafigura)"
+  - "中化集团（贸易板块）"
+  - "厦门国贸"
+
+typical_sections:
+  - "自营贸易收入"
+  - "代理贸易收入"
+  - "物流服务收入"
+
+revenue:
+  logic: "低价采购，高价出售，赚取价差；或收取交易佣金"
+  logic_zh: "低价采购，高价出售，赚取价差；或收取交易佣金"
+  recurring_pct_range: null
+  concentration_typical: high
+  unit: per_unit
+  typical_growth_driver: transaction_volume
+  secondary_drivers: [average_order_value]
+
+cost:
+  logic: "采购成本占比极高，仓储物流次之"
+  logic_zh: "采购成本占比极高，仓储物流次之"
+  typical_cogs_rate: 0.94
+  cogs_range: [0.88, 0.98]
+  cogs_drivers: ["采购成本", "物流运输", "仓储", "质检"]
+  gross_margin_quality: low_thin
+  marginal_cost: per_unit_const
+
+expense_norms:
+  sales_marketing: [0.01, 0.03]
+  rd: [0.00, 0.01]
+  g_and_a: [0.02, 0.04]
+
+unit_economics: null
+
+benchmarks:
+  gross_margin: 0.06
+  operating_margin: 0.02
+  revenue_per_employee: 5000000
+
+recommended_deep_dives: []

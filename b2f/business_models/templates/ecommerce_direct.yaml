@@ -1,0 +1,75 @@
+id: ecommerce_direct
+name: E-commerce Self-operated
+name_zh: 电商自营
+
+taxonomy:
+  class: product
+  customer: b2c
+  revenue_model: one_time
+  industry_tags: [ecommerce, retail, consumer_goods, fashion, food_beverage]
+
+description: >-
+  Operates an online store that sells products directly to consumers.
+  Owns inventory and bears inventory risk. Revenue recognized at point of sale.
+description_zh: >-
+  自营电商，自主采购或生产商品，在自有平台或第三方电商平台（天猫/京东等）
+  上销售给消费者。承担库存风险，赚取进销差价。
+
+signals:
+  - "毛利率在 25-55% 之间"
+  - "交易笔数多，单笔金额较小（几十到几百元）"
+  - "客户数量大（数百到数百万）"
+  - "收入有明显的促销周期波峰（618/双11/双12）"
+  - "营销费用占比高（10-25%）"
+  - "退货率是重要 KPI"
+  - "库存周转天数直接影响现金流"
+  - "季节性明显"
+
+examples:
+  - "三只松鼠"
+  - "小米有品"
+  - "网易严选"
+  - "完美日记 (DTC early stage)"
+
+typical_sections:
+  - "线上销售收入"
+  - "平台佣金/扣点（成本）"
+
+revenue:
+  logic: "按订单发货后确认收入，扣除退货和退款"
+  logic_zh: "按订单发货后确认收入，扣除退货和退款"
+  recurring_pct_range: null
+  concentration_typical: low
+  unit: per_transaction
+  typical_growth_driver: transaction_volume
+  secondary_drivers: [average_order_value, new_customers]
+
+cost:
+  logic: "采购成本+物流+平台扣点+退货损耗"
+  logic_zh: "采购成本+物流+平台扣点+退货损耗"
+  typical_cogs_rate: 0.60
+  cogs_range: [0.45, 0.75]
+  cogs_drivers: ["采购成本", "物流快递", "平台佣金", "包装", "退货损耗"]
+  gross_margin_quality: moderate_compressed
+  marginal_cost: per_unit_const
+
+expense_norms:
+  sales_marketing: [0.12, 0.25]
+  rd: [0.02, 0.06]
+  g_and_a: [0.03, 0.06]
+
+unit_economics:
+  revenue_unit: "每订单金额"
+  has_cac: true
+  has_ltv: true
+  has_payback_period: true
+  has_churn: false
+  typical_ltv_cac: null
+  typical_cac_payback: null
+
+benchmarks:
+  gross_margin: 0.40
+  operating_margin: 0.05
+  revenue_per_employee: 600000
+
+recommended_deep_dives: []

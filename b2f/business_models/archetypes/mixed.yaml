@@ -1,0 +1,64 @@
+id: mixed
+name: Mixed Business Model
+name_zh: 混合业态（硬件+订阅 / 产品+服务 / SaaS+Marketplace）
+
+taxonomy_match:
+  revenue_model: mixed
+
+revenue:
+  logic_zh: "多种收入模式并存（如硬件一次性 + 订阅经常性，产品 + 服务）；需拆分到多个原型分别分析再合并。"
+  formula_zh: "总收入 = Σ 各收入线的原型分析结果"
+  mode: mixed
+  layers: [gross, valid, recognized, collected]
+  core_drivers:
+    - name: revenue_mix
+      zh: 收入结构占比
+      desc: "各收入线（一次性/经常性/服务）占比，判断业务重心。"
+      source: split by revenue line
+    - name: attach_rate
+      zh: 附加率
+      desc: "硬件/产品客户的订阅/服务附加率，衡量交叉销售。"
+      source: service_users / hardware_users
+  key_metrics:
+    - name: revenue_mix
+      zh: 收入结构
+      formula: "各收入线占总收入比例"
+    - name: recurring_share
+      zh: 经常性收入占比
+      formula: "订阅/服务收入 / 总收入"
+      benchmark: [0.30, 0.70]
+    - name: attach_rate
+      zh: 附加率
+      formula: "购买后续服务/订阅的客户占比"
+    - name: component_margins
+      zh: 分线毛利率
+      formula: "各收入线分别算毛利（硬件低/服务高）"
+
+cost:
+  logic_zh: "成本随收入线混合：硬件有产品 COGS，服务有交付成本，订阅近乎零边际。需分线归集。"
+  cogs_source: mixed
+  margin_benchmark: [0.30, 0.60]
+  margin_quality: mixed
+
+customer:
+  dimensions: [revenue_line, tier, cohort]
+  metrics:
+    - name: revenue_mix
+      zh: 收入结构
+      desc: "按收入线拆分客户贡献"
+    - name: attach_rate
+      zh: 附加率
+      desc: "交叉销售：多少客户同时买多线产品"
+    - name: cohort_retention
+      zh: 分线留存
+      desc: "订阅线做留存，一次性线做复购"
+    - name: line_profitability
+      zh: 分线盈利
+      desc: "识别哪条线赚钱哪条线烧钱"
+
+funnel:
+  source: sub_status
+  stages: [线索, 首购, 附加服务, 续费, 扩张]
+  key_metric_zh: "首购→附加服务转化率 + 订阅续费率 + 各线漏斗"
+
+data_views: [orders, lines, products, subscriptions, customers, projects]

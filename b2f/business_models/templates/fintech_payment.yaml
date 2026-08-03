@@ -1,0 +1,81 @@
+id: fintech_payment
+name: FinTech / Payment Processing
+name_zh: 金融科技/支付
+
+taxonomy:
+  class: finance
+  customer: mixed
+  revenue_model: transaction
+  industry_tags: [finance, tech, payment, fintech, banking]
+
+description: >-
+  Provides digital payment processing, financial services, or banking
+  infrastructure. Revenue from transaction fees, interchange, interest
+  spread, or SaaS fees. Highly regulated with significant compliance costs.
+description_zh: >-
+  提供数字支付处理、金融服务或银行基础设施。收入来源包括
+  交易手续费、支付通道费、利息差或 SaaS 费用。高监管，
+  合规成本显著，但边际成本低、规模效应强。
+
+signals:
+  - "收入与交易量/支付额高度正相关"
+  - "毛利率较高（50-80%），但监管合规成本逐年上升"
+  - "交易笔数和单笔金额是核心驱动"
+  - "业务受监管政策影响大"
+  - "技术投入和风控能力是竞争壁垒"
+  - "账户粘性强——用户不会频繁更换支付工具"
+  - "资金沉淀可产生利息收入"
+  - "欺诈风险和资金安全是运营核心"
+
+examples:
+  - "支付宝"
+  - "微信支付"
+  - "Square / Block"
+  - "Stripe"
+  - "PayPal"
+  - "拉卡拉"
+
+typical_sections:
+  - "支付手续费收入"
+  - "账户服务费收入"
+  - "利息收入（资金沉淀）"
+  - "增值金融服务收入"
+
+revenue:
+  logic: "按支付交易金额的一定比例收取手续费，或固定每笔费用"
+  logic_zh: "按支付交易金额的一定比例收取手续费，或固定每笔费用"
+  recurring_pct_range: null
+  concentration_typical: moderate
+  unit: per_commission_pct
+  typical_growth_driver: transaction_volume
+  secondary_drivers: [commission_rate, user_base]
+
+cost:
+  logic: "支付通道成本 + 技术基础价设施 + 合规风控"
+  logic_zh: "支付通道成本 + 技术基础价设施 + 合规风控"
+  typical_cogs_rate: 0.32
+  cogs_range: [0.20, 0.50]
+  cogs_drivers: ["支付通道费", "银行结算费", "服务器/基础设施", "风控", "合规审计"]
+  gross_margin_quality: high_but_competitive
+  marginal_cost: near_zero
+
+expense_norms:
+  sales_marketing: [0.05, 0.15]
+  rd: [0.10, 0.22]
+  g_and_a: [0.08, 0.15]
+
+unit_economics:
+  revenue_unit: "每活跃用户年收入"
+  has_cac: true
+  has_ltv: true
+  has_payback_period: true
+  has_churn: true
+  typical_ltv_cac: [4.0, 8.0]
+  typical_cac_payback: null
+
+benchmarks:
+  gross_margin: 0.65
+  operating_margin: 0.15
+  revenue_per_employee: 1200000
+
+recommended_deep_dives: []

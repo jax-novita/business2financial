@@ -1,0 +1,80 @@
+id: content_paywall
+name: Content Paywall / Knowledge Payment
+name_zh: 内容付费/知识付费
+
+taxonomy:
+  class: content
+  customer: b2c
+  revenue_model: subscription
+  industry_tags: [media, education, content, entertainment, publishing]
+
+description: >-
+  Creates and sells access to premium content (articles, videos, podcasts,
+  courses, newsletters) on a subscription or one-time purchase basis.
+  Content is the core product and competitive moat.
+description_zh: >-
+  创作并提供优质内容的访问权（文章、视频、播客、课程、Newsletter），
+  按订阅或单次购买收费。内容本身即是产品，内容质量和独家性是竞争壁垒。
+
+signals:
+  - "毛利率高（60-80%），内容生产成本和平台是主要开支"
+  - "内容创作者/版权是核心资产"
+  - "获客通常通过社交媒体、口碑和内容营销"
+  - "订阅模式收入稳定可预测"
+  - "用户参与度（时长/频次）与留存强相关"
+  - "内容有效期影响业务持续性——长尾vs时效性"
+  - "内容制作成本前置，收入后置"
+  - "用户生命周期（LTV）取决于内容消费习惯"
+
+examples:
+  - "得到 (iGet)"
+  - "知乎盐选"
+  - "Medium"
+  - "The New York Times (digital)"
+  - "Substack"
+  - "喜马拉雅"
+
+typical_sections:
+  - "订阅/会员收入"
+  - "单次购买收入"
+  - "广告收入（如适用）"
+  - "打赏/捐赠收入"
+
+revenue:
+  logic: "用户按月/年订阅获取内容访问权，或单次购买某篇/某个系列"
+  logic_zh: "用户按月/年订阅获取内容访问权，或单次购买某篇/某个系列"
+  recurring_pct_range: [0.50, 0.90]
+  concentration_typical: low
+  unit: per_seat_per_month
+  typical_growth_driver: user_base
+  secondary_drivers: [arpu, price_increase]
+
+cost:
+  logic: "内容制作成本（创作者薪酬/版权）+ 平台技术 + 营销推广"
+  logic_zh: "内容制作成本（创作者薪酬/版权）+ 平台技术 + 营销推广"
+  typical_cogs_rate: 0.32
+  cogs_range: [0.20, 0.50]
+  cogs_drivers: ["内容制作/采购", "创作者分成", "服务器/带宽", "支付渠道费"]
+  gross_margin_quality: high_but_competitive
+  marginal_cost: near_zero
+
+expense_norms:
+  sales_marketing: [0.15, 0.30]
+  rd: [0.08, 0.18]
+  g_and_a: [0.05, 0.10]
+
+unit_economics:
+  revenue_unit: "每付费用户月收入 (ARPPU)"
+  has_cac: true
+  has_ltv: true
+  has_payback_period: true
+  has_churn: true
+  typical_ltv_cac: [3.0, 5.0]
+  typical_cac_payback: 12
+
+benchmarks:
+  gross_margin: 0.68
+  operating_margin: 0.08
+  revenue_per_employee: 400000
+
+recommended_deep_dives: []

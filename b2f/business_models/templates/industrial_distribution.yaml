@@ -1,0 +1,147 @@
+id: industrial_distribution
+name: Industrial Distribution
+name_zh: 工业品分销
+
+taxonomy:
+  class: resale
+  customer: b2b
+  revenue_model: one_time
+  industry_tags: [manufacturing, industrial, distribution, wholesale]
+
+description: >-
+  Distributes industrial goods, components, and materials from manufacturers
+  to downstream industrial customers. Adds value through inventory holding,
+  logistics, and credit terms.
+description_zh: >-
+  作为中间商，从上游制造商采购工业品，分销给下游客户。
+  核心价值在于库存管理、物流配送和账期资金支持。
+
+signals:
+  - "毛利率较低（10-25%之间）"
+  - "SKU 品类众多，但可能集中在特定品类"
+  - "存货周转率是核心 KPI"
+  - "上下游账期管理（应付 vs 应收）影响现金流"
+  - "客户数量中等，集中度通常不高"
+  - "客户粘性较高（供应链切换成本大）"
+
+examples:
+  - "固安捷 (Grainger)"
+  - "西域供应链"
+  - "京东工业品"
+  - "震坤行"
+
+typical_sections:
+  - "产品销售收入"
+  - "物流服务收入"
+  - "增值服务收入（如售后、维修）"
+
+revenue:
+  logic: "采购价加价销售，赚取进销差价"
+  logic_zh: "采购价加价销售，赚取进销差价"
+  recurring_pct_range: null
+  concentration_typical: moderate
+  unit: per_unit
+  typical_growth_driver: new_customers
+  secondary_drivers: [average_order_value, transaction_volume]
+
+cost:
+  logic: "以采购成本为主，物流仓储为辅"
+  logic_zh: "以采购成本为主，物流仓储为辅"
+  typical_cogs_rate: 0.82
+  cogs_range: [0.72, 0.90]
+  cogs_drivers: ["采购成本", "物流运输", "仓储租金", "包装"]
+  gross_margin_quality: low_thin
+  marginal_cost: per_unit_const
+
+expense_norms:
+  sales_marketing: [0.04, 0.10]
+  rd: [0.00, 0.02]
+  g_and_a: [0.03, 0.06]
+
+unit_economics: null
+
+benchmarks:
+  gross_margin: 0.18
+  operating_margin: 0.04
+  revenue_per_employee: 800000
+
+recommended_deep_dives: []
+
+# ---- 分析规格（模板驱动引擎用）----
+# detection_signals: 从原始业务数据识别该商业模式的标志（表名/列名关键词 + 结构特征）
+# data_requirements: 该模式需要的标准数据视图（AutoMapper 据此回到原始数据找字段）
+
+detection_signals:
+  table_names: [订单, 明细, 产品, 客户, 库存, 销售, 采购]
+  column_names: [数量, 单价, 折扣, 成本价, 售价, 库存, 信用, 付款, 账期, 回款, 发货, 仓库, 发票]
+  structural:
+    - "有订单头+订单明细两级结构（订单编号关联）"
+    - "有产品目录，含成本价与销售单价"
+    - "有客户档案，含客户等级/信用等级/付款条件"
+    - "有库存明细，含库存数量/库存总值/周转天数"
+
+# 状态语义：订单状态字段及其归类（extract 阶段据此派生 void/recognized/pipeline）
+status_semantics:
+  field: order_status
+  void: [已取消, 已退款]          # 不会产生收入
+  pipeline: [待审核, 生产中]      # 已接单未交付
+  recognized: [已完成, 已发货]    # 已交付可确认收入
+
+data_requirements:
+  orders:
+    name_zh: 订单头
+    fields:
+      order_id:   {hints: [订单编号, 订单号], type: text}
+      date:       {hints: [下单日期, 订单日期, 日期], type: date, required: true}
+      customer:   {hints: [客户编号, 客户], type: text}
+      amount:     {hints: [订单金额, 金额, 销售额, 销售收入], type: number, required: true}
+      tax:        {hints: [税额], type: number}
+      tax_inclusive: {hints: [含税总额, 含税], type: number}
+      collected:  {hints: [已收金额, 已收, 回款], type: number}
+      order_status: {hints: [订单状态, 状态], type: enum}
+      payment_status: {hints: [付款状态], type: enum}
+      invoice_type: {hints: [发票类型, 发票], type: enum}
+      freight:    {hints: [运费], type: number}
+      salesperson: {hints: [销售员], type: text}
+  lines:
+    name_zh: 订单明细
+    fields:
+      line_id:    {hints: [明细编号, 明细], type: text}
+      order_id:   {hints: [订单编号, 订单号], type: text}
+      product:    {hints: [产品编号, 产品], type: text}
+      category:   {hints: [产品类别, 类别, 分类], type: text}
+      qty:        {hints: [数量], type: number, required: true}
+      unit_price: {hints: [单价], type: number, required: true}
+      discount:   {hints: [折扣], type: number}
+      line_amount: {hints: [行金额, 金额], type: number}
+  products:
+    name_zh: 产品目录
+    fields:
+      product:    {hints: [产品编号, 产品], type: text, required: true}
+      cost_price: {hints: [成本价, 成本], type: number}
+      sale_price: {hints: [销售单价, 售价], type: number}
+      category:   {hints: [产品类别, 类别], type: text}
+  customers:
+    name_zh: 客户档案
+    fields:
+      customer:   {hints: [客户编号, 客户], type: text, required: true}
+      tier:       {hints: [客户等级, 等级], type: enum}
+      credit:     {hints: [信用等级, 信用], type: enum}
+      payment_terms: {hints: [付款条件, 账期, 结算], type: enum}
+      region:     {hints: [销售大区, 大区, 地区], type: text}
+      industry:   {hints: [所属行业, 行业], type: text}
+      created_date: {hints: [建档日期], type: date}
+  inventory:
+    name_zh: 库存明细
+    fields:
+      product:    {hints: [产品编号, 产品], type: text}
+      stock:      {hints: [库存数量], type: number}
+      stock_value: {hints: [库存总值, 库存金额], type: number}
+      turnover_days: {hints: [周转天数], type: number}
+  employees:
+    name_zh: 销售业绩
+    fields:
+      employee:   {hints: [工号, 姓名], type: text}
+      region:     {hints: [所属部门, 大区, 部门], type: text}
+      sales:      {hints: [销售总额, 销售额, 销售业绩], type: number}
+      collected:  {hints: [已回款], type: number}

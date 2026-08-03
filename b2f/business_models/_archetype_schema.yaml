@@ -1,0 +1,113 @@
+# ============================================================================
+# Archetype Schema — 分析原型字段定义
+# ============================================================================
+# archetype 是"模板之上、引擎之下"的分析规格层：
+#   - 模板（templates/*.yaml）声明：识别信号 + 数据需求 + taxonomy
+#   - 原型（archetypes/*.yaml）声明：收入公式 + 核心驱动变量 + 成本/毛利 +
+#     客户分析 + 漏斗 + 该模式所需标准视图
+#   - 引擎（model 阶段）按 archetype 分发分析模块
+# ============================================================================
+#
+# 模板 → 原型 的映射规则（registry 负责）：
+#   1. 模板显式声明 `archetype: xxx` → 直接采用（覆盖）
+#   2. 否则按 taxonomy_match 匹配（revenue_model × customer，可加 class 排除）
+#
+# 混合业态（revenue_model: mixed）：模板声明 archetype 为 mixed 或
+# 声明 archetype_components: [原型A, 原型B]，引擎拆多个分析再合并。
+
+# ---------------------------------------------------------------------------
+# 一、身份标识
+# ---------------------------------------------------------------------------
+id:                    # <string> 全局唯一 ID，如 one_time_b2b
+
+name:                  # <string> 英文名
+
+name_zh:               # <string> 中文名
+
+# ---------------------------------------------------------------------------
+# 二、模板映射条件（模板 taxonomy 命中则归入本原型）
+# ---------------------------------------------------------------------------
+taxonomy_match:
+  revenue_model:       # <enum> 命中所需收入模式（从模板 taxonomy）
+  customer:            # <enum> 命中所需客户类型
+  class:               # <list<enum>> 可选：仅当 class 在此集合中才命中
+                       #   用于区分同 revenue×customer 的不同原型，
+                       #   如 one_time×b2b 下的 resale/product(分销制造)
+                       #   vs service(项目制)——后者显式声明 archetype 覆盖
+
+# ---------------------------------------------------------------------------
+# 三、收入逻辑
+# ---------------------------------------------------------------------------
+revenue:
+  logic_zh:            # <string> 收入逻辑一句话（中文）
+  formula_zh:          # <string> 收入公式（中文），如"收入 = 有效订单数 × 客单价"
+  mode:                # <enum> 计算模式（引擎据此分发）
+                       #   order_based       — 订单制（订单量×客单价）
+                       #   subscription_based— 订阅制（MRR/ARPU/流失）
+                       #   project_based     — 项目制（单项目损益）
+                       #   usage_based       — 用量制（用量×单价）
+                       #   gmv_based         — 平台抽佣（GMV×抽佣率）
+                       #   ad_based          — 广告（库存×填充率×CPM）
+  layers:              # <list<enum>> 适用的收入分层（通用框架，可选子集）
+                       #   gross — 毛订单额     valid — 有效订单额
+                       #   recognized — 已确认  collected — 已收现金
+                       #  subscription/mixed 等可声明为 []
+  core_drivers:        # <list<dict>> ★ 核心驱动变量（驱动该模式的关键）
+    - name:            #   <string> 变量英文名
+      zh:              #   <string> 中文名
+      desc:            #   <string> 解释：为什么它是关键
+      source:          #   <string> 计算来源（标准视图/字段），供引擎定位
+  key_metrics:         # <list<dict>> 该模式核心指标（进模型/报表）
+    - name:            #   <string> 指标英文名
+      zh:              #   <string> 中文名
+      formula:         #   <string> 公式说明（中文）
+      benchmark:       #   <range> 可选：行业基准区间 [lo, hi]
+
+# ---------------------------------------------------------------------------
+# 四、成本/毛利逻辑
+# ---------------------------------------------------------------------------
+cost:
+  logic_zh:            # <string> 成本逻辑一句话
+  cogs_source:         # <enum> 成本来源类型（引擎据此找成本数据）
+                       #   product_cost   — 产品目录成本价（分销/制造/零售）
+                       #   project_cost   — 单项目成本（人力/外协/物料）
+                       #   usage_infra    — 用量基础设施（服务器/带宽）
+                       #   content_cost   — 内容/带宽成本
+                       #   service_cost   — 服务交付成本（人力）
+                       #   none           — 无直接 COGS（纯平台/广告）
+  margin_benchmark:    # <range> 毛利率基准区间 [lo, hi]
+  margin_quality:      # <string> 毛利率质量描述（可选）
+
+# ---------------------------------------------------------------------------
+# 五、客户分析
+# ---------------------------------------------------------------------------
+customer:
+  dimensions:          # <list<string>> 拆分维度（引擎按这些维度做分层）
+                       #   分销类: tier/credit/region/payment_terms/new_old
+                       #   SaaS类: plan/cohort
+  metrics:             # <list<dict>> 客户分析指标
+    - name:            #   <string> 指标英文名
+      zh:              #   <string> 中文名
+      desc:            #   <string> 解释
+
+# ---------------------------------------------------------------------------
+# 六、用户漏斗分析
+# ---------------------------------------------------------------------------
+funnel:
+  source:              # <enum> 漏斗数据来源
+                       #   order_status  — 订单状态流转（分销/零售）
+                       #   project_stage — 项目阶段（项目制）
+                       #   sub_status    — 订阅阶段（SaaS）
+                       #   usage_events  — 用量/事件（平台/广告）
+                       #   traffic_events— 流量事件（C端电商）
+  stages:              # <list<string>> 漏斗阶段（按顺序）
+  key_metric_zh:       # <string> 关键转化指标描述
+
+# ---------------------------------------------------------------------------
+# 七、所需标准数据视图（分析依赖，extract 阶段据此检查/声明）
+# ---------------------------------------------------------------------------
+data_views:            # <list<string>> 该模式分析所需的标准实体视图
+                       #   如: [orders, lines, products, customers, inventory, employees]
+                       #   SaaS: [subscriptions, customers, usage]
+                       #   项目制: [projects, milestones, invoices]
+                       #   模板 data_requirements 负责从原始数据找这些实体

@@ -1,0 +1,73 @@
+id: project_based_b2b
+name: Project-based B2B
+name_zh: 项目制B2B（工程/服务/定制交付）
+
+taxonomy_match:
+  revenue_model: one_time
+  customer: b2b
+  class: [service]
+
+revenue:
+  logic_zh: "按项目合同收款：一次性项目收入 + 交付后后续服务/维保收入。"
+  formula_zh: "收入 = Σ 项目合同额 + 后续服务收入（一次性 + 经常性混合）"
+  mode: project_based
+  layers: [gross, valid, recognized, collected]
+  core_drivers:
+    - name: project_count
+      zh: 项目数
+      desc: "承接项目数量，受销售管道/中标率驱动。"
+      source: projects.count()
+    - name: avg_project_value
+      zh: 平均项目金额
+      desc: "平均单个项目合同额；受项目规模/行业类型影响。"
+      source: projects.amount.mean()
+    - name: follow_on_ratio
+      zh: 后续服务收入占比
+      desc: "交付后维保/服务收入比例，决定收入持续性。"
+      source: service_revenue / project_revenue
+  key_metrics:
+    - name: project_margin
+      zh: 单项目毛利率
+      formula: "（项目收入 - 项目成本）/ 项目收入，逐项目计算"
+      benchmark: [0.20, 0.40]
+    - name: avg_project_duration
+      zh: 平均交付周期
+      formula: "项目启动→验收的日历天数"
+    - name: on_time_delivery
+      zh: 按时验收率
+      formula: "按时交付项目 / 项目总数"
+    - name: rework_rate
+      zh: 返工率
+      formula: "发生返工/变更的项目占比"
+    - name: collection_rate
+      zh: 回款率
+      formula: "已收现金 / 项目合同额"
+
+cost:
+  logic_zh: "单项目成本为主（人力/外协/物料），按项目归集，项目损益表是核心。"
+  cogs_source: project_cost
+  margin_benchmark: [0.20, 0.40]
+  margin_quality: moderate_stable
+
+customer:
+  dimensions: [industry, region, project_type, new_old]
+  metrics:
+    - name: project_pnl
+      zh: 单项目损益表
+      desc: "每个项目的收入-成本-毛利，识别盈利与亏损项目"
+    - name: avg_project_value
+      zh: 平均项目金额
+      desc: "按项目类型/行业拆分"
+    - name: follow_on_rate
+      zh: 复购/续约率
+      desc: "老客户新项目占比，衡量客户粘性"
+    - name: top5_project_share
+      zh: 大项目集中度
+      desc: "前5大项目收入占比；集中度高则有依赖风险"
+
+funnel:
+  source: project_stage
+  stages: [线索, 投标, 中标, 签约, 交付中, 验收, 收款]
+  key_metric_zh: "投标→中标转化率 + 验收通过率 + 回款周期"
+
+data_views: [projects, milestones, invoices, customers, employees]

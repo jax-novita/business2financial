@@ -1,0 +1,79 @@
+id: online_education
+name: Online Education
+name_zh: 在线教育
+
+taxonomy:
+  class: content
+  customer: b2c
+  revenue_model: one_time
+  industry_tags: [education, tech, content, training]
+
+description: >-
+  Provides structured educational courses and programs online.
+  Revenue models include course sales, subscription access,
+  and certification fees. High gross margin but significant
+  content development cost upfront.
+description_zh: >-
+  提供在线结构化教育课程和培训项目。收入模式包括课程销售、会员订阅
+  和认证费用。毛利率高但内容开发成本前置。
+
+signals:
+  - "毛利率中等偏高（50-70%）"
+  - "课程完课率是核心指标——影响口碑和续费"
+  - "获客成本较高（15-35%），依赖信息流投放"
+  - "存在明显淡旺季（开学季/考试季）"
+  - "内容研发成本集中在课程制作阶段"
+  - "客单价中等（几百到几千元），决策周期短于线下教育"
+  - "复购取决于课程体系和用户满意度"
+  - "远程交付，无场地成本"
+
+examples:
+  - "Coursera"
+  - "Udemy"
+  - "网易云课堂"
+  - "得到（课程板块）"
+  - "三节课"
+
+typical_sections:
+  - "课程销售收入"
+  - "会员/订阅收入"
+  - "认证/考试收入"
+
+revenue:
+  logic: "按课程定价销售（单课/套餐/会员），一次性或分期确认收入"
+  logic_zh: "按课程定价销售（单课/套餐/会员），一次性或分期确认收入"
+  recurring_pct_range: [0.20, 0.50]
+  concentration_typical: low
+  unit: per_seat_per_month
+  typical_growth_driver: new_customers
+  secondary_drivers: [average_order_value, user_base]
+
+cost:
+  logic: "课程制作 + 平台技术 + 营销推广 + 师资分成"
+  logic_zh: "课程制作 + 平台技术 + 营销推广 + 师资分成"
+  typical_cogs_rate: 0.40
+  cogs_range: [0.30, 0.55]
+  cogs_drivers: ["课程制作", "讲师分成", "服务器/带宽", "平台研发"]
+  gross_margin_quality: moderate_stable
+  marginal_cost: near_zero
+
+expense_norms:
+  sales_marketing: [0.18, 0.35]
+  rd: [0.10, 0.20]
+  g_and_a: [0.05, 0.10]
+
+unit_economics:
+  revenue_unit: "每付费用户收入 (LTV)"
+  has_cac: true
+  has_ltv: true
+  has_payback_period: true
+  has_churn: true
+  typical_ltv_cac: [3.0, 4.0]
+  typical_cac_payback: 15
+
+benchmarks:
+  gross_margin: 0.60
+  operating_margin: 0.05
+  revenue_per_employee: 400000
+
+recommended_deep_dives: []

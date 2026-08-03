@@ -1,0 +1,79 @@
+id: professional_service
+name: Professional Services / Consulting
+name_zh: 专业服务/咨询
+
+taxonomy:
+  class: service
+  customer: b2b
+  revenue_model: one_time
+  industry_tags: [consulting, professional_service, legal, accounting, hr, marketing]
+
+description: >-
+  Sells expertise and time of skilled professionals to clients on a
+  project or retainer basis. Revenue is driven by billable headcount,
+  utilization rate, and hourly/daily billing rates.
+description_zh: >-
+  向客户出售专业人士的时间与 expertise，按项目或年度顾问合同收费。
+  核心驱动是计费人数、利用率和费率。
+
+signals:
+  - "毛利率中等偏高（40-60%），主要成本是顾问薪酬"
+  - "利用率（utilization rate）是核心 KPI——计费小时/总工时"
+  - "人均创收相对稳定，取决于费率和利用率"
+  - "客户数中等，客单价中等偏高"
+  - "收入波动性中等——取决于项目周期"
+  - "几乎没有研发费用"
+  - "以人天/人月为计价单位"
+  - "客户粘性高（信任关系）但扩张需增加人员"
+
+examples:
+  - "麦肯锡 (McKinsey)"
+  - "埃森哲 (Accenture)"
+  - "普华永道 (PwC)"
+  - "罗兰贝格"
+
+typical_sections:
+  - "咨询服务收入"
+  - "实施服务收入"
+  - "培训收入"
+  - "持续顾问服务收入"
+
+revenue:
+  logic: "按人天/人月计费，或者按项目总包收费"
+  logic_zh: "按人天/人月计费，或者按项目总包收费"
+  recurring_pct_range: [0.0, 0.30]
+  concentration_typical: moderate
+  unit: per_hour
+  typical_growth_driver: project_count
+  secondary_drivers: [average_order_value, price_increase]
+
+cost:
+  logic: "人力成本是核心——顾问薪酬 + 项目交付成本"
+  logic_zh: "人力成本是核心——顾问薪酬 + 项目交付成本"
+  typical_cogs_rate: 0.50
+  cogs_range: [0.40, 0.60]
+  cogs_drivers: ["顾问薪酬", "差旅费用", "外部专家"]
+  gross_margin_quality: moderate_stable
+  marginal_cost: high
+
+expense_norms:
+  sales_marketing: [0.05, 0.15]
+  rd: [0.01, 0.03]
+  g_and_a: [0.06, 0.12]
+
+unit_economics:
+  revenue_unit: "每人天费率 × 利用率"
+  has_cac: false
+  has_ltv: false
+  has_payback_period: false
+  has_churn: false
+  typical_ltv_cac: null
+  typical_cac_payback: null
+
+benchmarks:
+  gross_margin: 0.48
+  operating_margin: 0.14
+  revenue_per_employee: 500000
+
+recommended_deep_dives:
+  - b2b_project_pnl

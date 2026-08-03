@@ -1,0 +1,75 @@
+id: usage_based_b2b
+name: Usage-based API / PaaS
+name_zh: 用量计费（PaaS/API 服务）
+
+taxonomy_match:
+  revenue_model: usage_based
+  customer: b2b
+
+revenue:
+  logic_zh: "按用量计费：用户数 × 调用次数 × 单次调用价格（或阶梯套餐）。"
+  formula_zh: "收入 = 活跃客户数 × 平均调用量 × 单位价格"
+  mode: usage_based
+  layers: [gross, valid, collected]
+  core_drivers:
+    - name: active_accounts
+      zh: 活跃客户数
+      desc: "有调用行为的客户数；受注册×激活转化驱动。"
+      source: accounts with usage
+    - name: usage_volume
+      zh: 调用量
+      desc: "每客户平均调用次数；受产品渗透/场景驱动。"
+      source: usage_events.count()
+    - name: unit_price
+      zh: 单位价格
+      desc: "单次调用/单位用量价格；受套餐/阶梯/折扣影响。"
+      source: revenue / usage_volume
+  key_metrics:
+    - name: usage_revenue
+      zh: 用量收入
+      formula: "Σ（用量 × 单价）"
+    - name: arpu
+      zh: 平均客户收入
+      formula: "用量收入 / 活跃客户"
+    - name: usage_velocity
+      zh: 用量增速
+      formula: "调用量月环比；反映产品价值感知"
+    - name: concentration
+      zh: 用量集中度
+      formula: "Top 客户用量占比；大客户依赖风险"
+    - name: gross_margin
+      zh: 毛利率
+      formula: "（收入 - 基础设施成本）/ 收入"
+      benchmark: [0.60, 0.80]
+
+cost:
+  logic_zh: "基础设施成本（服务器/带宽/第三方API）随用量增长，规模效应。"
+  cogs_source: usage_infra
+  margin_benchmark: [0.60, 0.80]
+  margin_quality: high_sustainable
+
+customer:
+  dimensions: [plan, tier, industry]
+  metrics:
+    - name: active_accounts
+      zh: 活跃客户数
+      desc: "活跃客户规模"
+    - name: usage_volume
+      zh: 调用量
+      desc: "按客户层级拆分的用量分布"
+    - name: arpu
+      zh: 平均客户收入
+      desc: "用量×单价的客户价值"
+    - name: expansion
+      zh: 用量扩张
+      desc: "存量客户用量增长（扩量）"
+    - name: big_account_share
+      zh: 大客户占比
+      desc: "用量/收入集中度"
+
+funnel:
+  source: usage_events
+  stages: [注册, 集成, 首调, 活跃, 付费扩容]
+  key_metric_zh: "注册→激活转化率 + 免费→付费转化 + 用量扩张"
+
+data_views: [accounts, usage, subscriptions, customers]

@@ -1,0 +1,79 @@
+id: saas_marketplace_hybrid
+name: SaaS + Marketplace Hybrid
+name_zh: SaaS + Marketplace 混合
+
+taxonomy:
+  class: hybrid
+  customer: marketplace_multi
+  revenue_model: mixed
+  industry_tags: [tech, software, saas, marketplace, platform]
+
+description: >-
+  Combines a SaaS product (subscription) with a marketplace where
+  third-party providers transact. Dual revenue: subscription fees from
+  the SaaS platform + commission/take rate from marketplace transactions.
+description_zh: >-
+  SaaS 工具/平台 + 双边交易市场的混合模式。双重收入来源：
+  基础 SaaS 按订阅收费，叠加平台交易佣金收入。
+  通常 SaaS 是流量入口，Marketplace 是变现和壁垒。
+
+signals:
+  - "收入由订阅费和交易佣金两部分组成"
+  - "订阅部分毛利率高（70-85%），佣金部分毛利率也高"
+  - "存在双重网络效应——更多 SaaS 用户吸引更多服务商"
+  - "take rate 通常低于纯交易平台（因为已有订阅收入）"
+  - "客户粘性极强——同时使用了 SaaS 工具和 marketplace"
+  - "早期以 SaaS 订阅为主，成熟期 marketplace 占比上升"
+  - "生态系统的护城河深于纯 SaaS 或纯 Marketplace"
+
+examples:
+  - "Shopify（SaaS + 商家服务生态）"
+  - "美团（餐饮 SaaS + 外卖平台）"
+  - "携程/Booking（SaaS 工具 + 酒店预订）"
+  - "Toast（餐饮 POS SaaS + 支付/市场）"
+
+typical_sections:
+  - "SaaS 订阅收入"
+  - "交易佣金收入"
+  - "支付处理收入"
+  - "广告/推广收入"
+
+revenue:
+  logic: "基础功能按月/年固定收费 + 平台交易按比例抽佣 + 增值/广告服务"
+  logic_zh: "基础功能按月/年固定收费 + 平台交易按比例抽佣 + 增值/广告服务"
+  recurring_pct_range: [0.35, 0.65]
+  concentration_typical: low
+  unit: mixed
+  typical_growth_driver: user_base
+  secondary_drivers: [transaction_volume, expansion_revenue, commission_rate]
+
+cost:
+  logic: "云基础设施 + 支付通道费 + 平台运营"
+  logic_zh: "云基础设施 + 支付通道费 + 平台运营"
+  typical_cogs_rate: 0.25
+  cogs_range: [0.15, 0.35]
+  cogs_drivers: ["服务器/带宽", "支付通道费", "客户支持", "风控/合规"]
+  gross_margin_quality: high_sustainable
+  marginal_cost: near_zero
+
+expense_norms:
+  sales_marketing: [0.18, 0.30]
+  rd: [0.12, 0.25]
+  g_and_a: [0.05, 0.10]
+
+unit_economics:
+  revenue_unit: "每商家月收入"
+  has_cac: true
+  has_ltv: true
+  has_payback_period: true
+  has_churn: true
+  typical_ltv_cac: [5.0, 10.0]
+  typical_cac_payback: 18
+
+benchmarks:
+  gross_margin: 0.72
+  operating_margin: 0.12
+  revenue_per_employee: 1000000
+
+recommended_deep_dives:
+  - saas_analysis

@@ -1,0 +1,77 @@
+id: labor_outsourcing
+name: Labor Dispatch / Outsourcing
+name_zh: 劳务派遣/外包
+
+taxonomy:
+  class: service
+  customer: b2b
+  revenue_model: one_time
+  industry_tags: [hr, staffing, outsourcing, service]
+
+description: >-
+  Provides temporary or permanent workforce to client companies.
+  Revenue equals billing rates minus payroll costs. Scales linearly
+  with headcount, low margin but stable cash flow.
+description_zh: >-
+  向企业客户提供外包/派遣人员。公司负责招聘、培训、薪酬发放和人事管理。
+  收入 = 向客户收取的费用 - 人员薪酬成本。线性增长，低毛利但现金流稳定。
+
+signals:
+  - "毛利率很低（5-15%）"
+  - "收入和成本都与人头数直接线性相关"
+  - "几乎没有研发费用"
+  - "客户数中等，但每个客户可能派送多个人员"
+  - "人员流动率是核心 KPI——影响到岗率和替换成本"
+  - "应收账款管理是关键"
+  - "具有一定的反周期性——经济不好时企业倾向于用外包"
+  - "规模效应有限——每加一个人需要相应的管理成本"
+
+examples:
+  - "万宝盛华 (ManpowerGroup)"
+  - "任仕达 (Randstad)"
+  - "中智 (CIIC)"
+  - "上海外服 (SFSC)"
+
+typical_sections:
+  - "劳务派遣收入"
+  - "业务外包收入"
+  - "招聘服务收入"
+
+revenue:
+  logic: "按派驻人员数量 × 约定费率（含薪酬+管理费），按月结算"
+  logic_zh: "按派驻人员数量 × 约定费率（含薪酬+管理费），按月结算"
+  recurring_pct_range: null
+  concentration_typical: moderate
+  unit: per_seat_per_month
+  typical_growth_driver: new_customers
+  secondary_drivers: [user_base]
+
+cost:
+  logic: "人员薪酬成本是最主要的支出，占收入的 85-95%"
+  logic_zh: "人员薪酬成本是最主要的支出，占收入的 85-95%"
+  typical_cogs_rate: 0.90
+  cogs_range: [0.85, 0.95]
+  cogs_drivers: ["派遣人员薪酬", "社保公积金", "招聘成本", "培训"]
+  gross_margin_quality: low_thin
+  marginal_cost: per_unit_const
+
+expense_norms:
+  sales_marketing: [0.02, 0.05]
+  rd: [0.00, 0.01]
+  g_and_a: [0.03, 0.06]
+
+unit_economics:
+  revenue_unit: "每人每月毛利贡献"
+  has_cac: true
+  has_ltv: false
+  has_payback_period: true
+  has_churn: true
+  typical_ltv_cac: null
+  typical_cac_payback: 6
+
+benchmarks:
+  gross_margin: 0.10
+  operating_margin: 0.03
+  revenue_per_employee: 50000
+
+recommended_deep_dives: []

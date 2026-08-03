@@ -1,0 +1,78 @@
+id: logistics_delivery
+name: Logistics / Express Delivery
+name_zh: 物流快递
+
+taxonomy:
+  class: service
+  customer: mixed
+  revenue_model: transaction
+  industry_tags: [logistics, transportation, ecommerce, supply_chain]
+
+description: >-
+  Provides transportation and delivery services for parcels, freight,
+  or goods. Revenue is per-shipment or per-contract, driven by volume
+  and distance. Network density determines profitability.
+description_zh: >-
+  提供包裹/货物运输和配送服务。按件或按合同收费，收入取决于件量和距离。
+  核心盈利逻辑是网络密度——覆盖越密，单件成本越低。
+
+signals:
+  - "毛利率中等偏低（15-30%），油价和人力是主要成本"
+  - "规模效应明显——件量越大，单件成本越低"
+  - "收入与件量和单均价相关"
+  - "运营杠杆——固定成本（分拣中心/车辆）占比高"
+  - "季节性明显（电商大促期间件量暴增）"
+  - "资本开支大（车辆/仓库/分拣设备）"
+  - "竞争激烈，价格战常见"
+  - "服务质量（时效/货损率）是竞争要素"
+
+examples:
+  - "顺丰"
+  - "中通"
+  - "京东物流"
+  - "DHL"
+  - "FedEx"
+
+typical_sections:
+  - "快递/快运收入"
+  - "仓储服务收入"
+  - "供应链解决方案收入"
+
+revenue:
+  logic: "按件量 × 单价（按重量/距离/时效分层定价），或按合同总包"
+  logic_zh: "按件量 × 单价（按重量/距离/时效分层定价），或按合同总包"
+  recurring_pct_range: [0.30, 0.60]
+  concentration_typical: moderate
+  unit: per_unit
+  typical_growth_driver: transaction_volume
+  secondary_drivers: [average_order_value, price_increase]
+
+cost:
+  logic: "运输成本 + 人力 + 场地 + 车辆折旧，与件量呈非线性关系"
+  logic_zh: "运输成本 + 人力 + 场地 + 车辆折旧，与件量呈非线性关系"
+  typical_cogs_rate: 0.75
+  cogs_range: [0.65, 0.85]
+  cogs_drivers: ["运输成本（燃油/路桥）", "人力（快递员/分拣）", "场地租金", "车辆折旧", "包装物料"]
+  gross_margin_quality: low_thin
+  marginal_cost: moderate
+
+expense_norms:
+  sales_marketing: [0.02, 0.06]
+  rd: [0.01, 0.03]
+  g_and_a: [0.03, 0.06]
+
+unit_economics:
+  revenue_unit: "每票件收入"
+  has_cac: false
+  has_ltv: true
+  has_payback_period: false
+  has_churn: false
+  typical_ltv_cac: null
+  typical_cac_payback: null
+
+benchmarks:
+  gross_margin: 0.22
+  operating_margin: 0.06
+  revenue_per_employee: 200000
+
+recommended_deep_dives: []

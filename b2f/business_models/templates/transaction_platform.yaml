@@ -1,0 +1,78 @@
+id: transaction_platform
+name: Transaction Platform / Commission-based
+name_zh: 交易平台（抽佣）
+
+taxonomy:
+  class: platform
+  customer: marketplace_multi
+  revenue_model: commission
+  industry_tags: [internet, marketplace, platform, tech, sharing_economy]
+
+description: >-
+  Operates a two-sided platform where buyers and sellers transact.
+  Platform takes a commission on each transaction. Does not own inventory
+  or employ service providers.
+description_zh: >-
+  运营双边平台撮合交易，平台不拥有商品/服务，按每笔交易抽取佣金。
+  典型业态包括出行、短租、二手交易、众包等。
+
+signals:
+  - "毛利率非常高（70-95%），主要成本是技术研发和营销推广"
+  - "GMV（交易总额）是核心指标，收入 = GMV × take rate"
+  - "网络效应——供需双方互相促进"
+  - "早期需要大量补贴来培育双边市场"
+  - "take rate 是竞争关键参数"
+  - "信任/安全/履约保障是运营核心"
+  - "用户获取成本高但长期边际递减"
+  - "区域性强——往往需要本地化运营"
+
+examples:
+  - "滴滴出行"
+  - "Airbnb"
+  - "闲鱼"
+  - "美团（到店业务）"
+  - "Uber"
+
+typical_sections:
+  - "平台佣金收入"
+  - "广告/推广收入"
+  - "增值服务收入"
+
+revenue:
+  logic: "按每笔交易金额的一定比例（take rate）抽取佣金"
+  logic_zh: "按每笔交易金额的一定比例（take rate）抽取佣金"
+  recurring_pct_range: null
+  concentration_typical: low
+  unit: per_commission_pct
+  typical_growth_driver: transaction_volume
+  secondary_drivers: [commission_rate, user_base]
+
+cost:
+  logic: "技术平台运营 + 支付通道费 + 风控 + 客服"
+  logic_zh: "技术平台运营 + 支付通道费 + 风控 + 客服"
+  typical_cogs_rate: 0.18
+  cogs_range: [0.05, 0.30]
+  cogs_drivers: ["服务器/带宽", "支付通道费", "风控成本", "客服运营"]
+  gross_margin_quality: high_sustainable
+  marginal_cost: near_zero
+
+expense_norms:
+  sales_marketing: [0.20, 0.45]
+  rd: [0.12, 0.25]
+  g_and_a: [0.05, 0.10]
+
+unit_economics:
+  revenue_unit: "每活跃买家年度贡献"
+  has_cac: true
+  has_ltv: true
+  has_payback_period: true
+  has_churn: true
+  typical_ltv_cac: [3.0, 6.0]
+  typical_cac_payback: null
+
+benchmarks:
+  gross_margin: 0.78
+  operating_margin: 0.05
+  revenue_per_employee: 1200000
+
+recommended_deep_dives: []

@@ -1,0 +1,78 @@
+id: software_plus_services
+name: Software License + Implementation Services
+name_zh: 软件销售 + 实施服务
+
+taxonomy:
+  class: hybrid
+  customer: b2b
+  revenue_model: mixed
+  industry_tags: [software, tech, enterprise_software, consulting]
+
+description: >-
+  Sells traditional on-premise or private-cloud software licenses bundled
+  with implementation, customization, and ongoing support services.
+  Combines one-time license fees with recurring maintenance contracts.
+description_zh: >-
+  销售传统软件许可证（本地部署或私有云），同时提供实施、定制开发和持续运维服务。
+  收入混合：一次性许可证费 + 实施服务费 + 年度运维合同。
+
+signals:
+  - "收入由三部分构成：license（一次性）、服务（项目制）、运维（经常性）"
+  - "License 部分毛利率极高（85%+），但占比在下降趋势"
+  - "实施服务毛利率中等（25-40%）"
+  - "运维合同毛利率高（60-80%），且有粘性"
+  - "项目周期长（3-12个月），收入确认贯穿实施周期"
+  - "销售成本高——需要方案顾问和售前团队"
+  - "客户数相对少，客单价高"
+
+examples:
+  - "SAP（传统模式）"
+  - "Oracle（传统模式）"
+  - "用友"
+  - "金蝶"
+
+typical_sections:
+  - "软件许可收入"
+  - "实施/定制服务收入"
+  - "年度运维/技术支持收入"
+  - "培训收入"
+
+revenue:
+  logic: "License 按许可收费 + 实施按人天/项目收费 + 运维按年收费"
+  logic_zh: "License 按许可收费 + 实施按人天/项目收费 + 运维按年收费"
+  recurring_pct_range: [0.15, 0.40]
+  concentration_typical: high
+  unit: per_contract
+  typical_growth_driver: new_customers
+  secondary_drivers: [project_count, expansion_revenue]
+
+cost:
+  logic: "License 成本极低，服务成本以实施顾问人天为主"
+  logic_zh: "License 成本极低，服务成本以实施顾问人天为主"
+  typical_cogs_rate: 0.45
+  cogs_range: [0.30, 0.60]
+  cogs_drivers: ["实施顾问人天", "交付管理", "第三方软件集成", "运维工程师"]
+  gross_margin_quality: moderate_stable
+  marginal_cost: moderate
+
+expense_norms:
+  sales_marketing: [0.12, 0.22]
+  rd: [0.12, 0.20]
+  g_and_a: [0.06, 0.10]
+
+unit_economics:
+  revenue_unit: "每客户合同总金额"
+  has_cac: true
+  has_ltv: true
+  has_payback_period: true
+  has_churn: false
+  typical_ltv_cac: [5.0, 10.0]
+  typical_cac_payback: 24
+
+benchmarks:
+  gross_margin: 0.55
+  operating_margin: 0.12
+  revenue_per_employee: 500000
+
+recommended_deep_dives:
+  - customer_deep_dive

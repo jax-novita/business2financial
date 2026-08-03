@@ -1,0 +1,68 @@
+id: brand_manufacturing
+name: Branded Product Manufacturing
+name_zh: 自有品牌制造
+
+taxonomy:
+  class: product
+  customer: b2b
+  revenue_model: one_time
+  industry_tags: [manufacturing, hardware, electronics, industrial, consumer_goods]
+
+description: >-
+  Manufactures and sells products under its own brand through distributors,
+  retailers, or direct sales channels. Owns product design and brand equity.
+description_zh: >-
+  自有品牌制造，产品设计、品牌和销售渠道由公司自主掌控。
+  通过经销商/零售商或直销渠道出货，拥有品牌溢价。
+
+signals:
+  - "毛利率明显高于代工（30-50% vs 15-25%）"
+  - "有市场营销和品牌推广费用"
+  - "渠道销售占比较高（经销商/代理商体系）"
+  - "产品线相对固定，有周期性更新换代"
+  - "SKU 数量通常较多"
+  - "存在库存周转压力"
+  - "销售费用率高于代工模式"
+
+examples:
+  - "美的"
+  - "格力"
+  - "华为（消费者业务）"
+  - "海尔"
+
+typical_sections:
+  - "产品销售收入"
+  - "配件/耗材收入"
+  - "售后服务收入"
+
+revenue:
+  logic: "通过经销商、零售商或直销渠道出货，按批发价或零售价结算"
+  logic_zh: "通过经销商、零售商或直销渠道出货，按批发价或零售价结算"
+  recurring_pct_range: null
+  concentration_typical: moderate
+  unit: per_unit
+  typical_growth_driver: average_order_value
+  secondary_drivers: [new_customers, expansion_revenue]
+
+cost:
+  logic: "原材料+人工+制造费用+渠道返点"
+  logic_zh: "原材料+人工+制造费用+渠道返点"
+  typical_cogs_rate: 0.58
+  cogs_range: [0.45, 0.72]
+  cogs_drivers: ["原材料", "直接人工", "设备折旧", "包装物流", "渠道返点"]
+  gross_margin_quality: moderate_stable
+  marginal_cost: per_unit_const
+
+expense_norms:
+  sales_marketing: [0.08, 0.18]
+  rd: [0.03, 0.08]
+  g_and_a: [0.04, 0.07]
+
+unit_economics: null
+
+benchmarks:
+  gross_margin: 0.40
+  operating_margin: 0.10
+  revenue_per_employee: 500000
+
+recommended_deep_dives: []

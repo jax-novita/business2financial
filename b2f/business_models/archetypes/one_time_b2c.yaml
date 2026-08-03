@@ -1,0 +1,74 @@
+id: one_time_b2c
+name: One-time B2C
+name_zh: C端零售/消费品（DTC/电商/连锁）
+
+taxonomy_match:
+  revenue_model: one_time
+  customer: b2c
+
+revenue:
+  logic_zh: "面向消费者单次销售：用户数 × 客单价 × 消费频次。"
+  formula_zh: "收入 = 活跃用户数 × 客单价 × 人均消费频次"
+  mode: order_based
+  layers: [gross, valid, recognized, collected]
+  core_drivers:
+    - name: active_users
+      zh: 活跃用户数
+      desc: "期内有消费行为的用户数；受流量×转化率驱动。"
+      source: customers with orders
+    - name: avg_order_value
+      zh: 客单价（AOV）
+      desc: "平均每单金额；受产品定价/捆绑/客单策略影响。"
+      source: orders.amount.mean()
+    - name: purchase_frequency
+      zh: 消费频次
+      desc: "人均下单次数；复购率是增长关键。"
+      source: orders per customer
+  key_metrics:
+    - name: conversion_rate
+      zh: 转化率
+      formula: "下单用户 / 访问用户（需流量数据）"
+      benchmark: [0.01, 0.05]
+    - name: repurchase_rate
+      zh: 复购率
+      formula: "期内购买≥2次的用户 / 活跃用户"
+      benchmark: [0.20, 0.50]
+    - name: avg_order_value
+      zh: 客单价 AOV
+      formula: "有效订单金额 / 订单数"
+    - name: gross_margin_realized
+      zh: 毛利率
+      formula: "（售价 - 成本）/ 售价"
+      benchmark: [0.30, 0.60]
+
+cost:
+  logic_zh: "商品采购/制造成本 + 物流履约成本，随销量线性。"
+  cogs_source: product_cost
+  margin_benchmark: [0.30, 0.60]
+  margin_quality: moderate_compressed
+
+customer:
+  dimensions: [channel, region, new_old, frequency_segment]
+  metrics:
+    - name: active_users
+      zh: 活跃用户数
+      desc: "期内消费用户规模"
+    - name: avg_order_value
+      zh: 客单价
+      desc: "按渠道/品类拆分"
+    - name: purchase_frequency
+      zh: 消费频次
+      desc: "人均下单次数"
+    - name: repurchase_rate
+      zh: 复购率
+      desc: "高频 vs 低频用户结构"
+    - name: new_vs_repeat
+      zh: 新客 vs 老客
+      desc: "新客收入占比，衡量拉新 vs 复购贡献"
+
+funnel:
+  source: traffic_events
+  stages: [曝光, 访问, 加购, 下单, 复购]
+  key_metric_zh: "访问→下单转化率 + 复购率（用户生命周期价值）"
+
+data_views: [orders, lines, products, customers, traffic, inventory]

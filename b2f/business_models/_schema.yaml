@@ -1,0 +1,213 @@
+# ============================================================================
+# Business Model Library — Schema Definition
+# ============================================================================
+# 每个商业模式的 YAML 模板必须遵循本 schema。
+# 本文件也是给后续 ML 训练 pipeline 消费的字段定义。
+# ============================================================================
+#
+# 字段约束说明：
+#   - <number>      数值
+#   - <string>      字符串
+#   - <enum>        枚举值，从可选列表中取值
+#   - <range>       数值区间 [min, max]
+#   - <list>        数组
+#   - <dict>        嵌套对象
+#   - 带 ? 的为可选字段，其余为必填
+
+# ---------------------------------------------------------------------------
+# 一、身份标识
+# ---------------------------------------------------------------------------
+id:                    # <string> 全局唯一 ID，用于引用
+                       # 规则: {大类}_{子类}，如 saas_b2b_subscription
+
+name:                  # <string> 英文名，如 "SaaS B2B Subscription"
+
+name_zh:               # <string> 中文名，如 "SaaS B2B 订阅制"
+
+# ---------------------------------------------------------------------------
+# 二、分类标签（★ 核心：ML 分类模型的 label 空间）
+# ---------------------------------------------------------------------------
+taxonomy:
+  class:               # <enum> 业务本质分类
+                       #   product      — 产品型（自己生产或销售产品）
+                       #   service     — 服务型（卖人的时间/专业能力）
+                       #   platform    — 平台型（连接供需双方）
+                       #   resale      — 转售/贸易型（低附加值贸易）
+                       #   content     — 内容/信息型
+                       #   finance     — 金融型
+                       #   hybrid      — 混合型（以上两种的融合）
+
+  customer:            # <enum> 客户类型
+                       #   b2b         — 企业客户
+                       #   b2c         — 个人消费者
+                       #   b2b2c       — 企业服务，终端是消费者
+                       #   government  — 政府/公共部门
+                       #   marketplace_multi — 平台双边（同时服务供需双方）
+                       #   mixed       — 以上多种混合
+
+  revenue_model:       # <enum> 核心收入模式
+                       #   one_time         — 一次性（单次销售/项目制）
+                       #   subscription     — 订阅/经常性
+                       #   transaction      — 按交易抽佣/抽成
+                       #   advertising      — 广告/流量变现
+                       #   usage_based      — 按用量/消耗计费
+                       #   commission       — 佣金/中介费
+                       #   licensing        — 授权/许可费
+                       #   mixed            — 多种模式混合
+
+  industry_tags:       # <list<string>> 所属行业标签，如 [software, tech, saas]
+                       # 行业词表开放，但应尽量复用以下常用词：
+                       #   software, hardware, manufacturing, retail, ecommerce,
+                       #   logistics, education, healthcare, finance, real_estate,
+                       #   construction, energy, agriculture, media, entertainment,
+                       #   food_beverage, travel, automotive, telecom, consulting
+
+# ---------------------------------------------------------------------------
+# 三、业务描述
+# ---------------------------------------------------------------------------
+description:           # <string> 一句话描述
+
+description_zh:        # <string> 中文一句话描述
+
+signals:               # <list<string>> 观测信号
+                       # 可以从业务数据中观察到的特征，用于辅助匹配
+                       # 每条信号应是可被统计验证的描述
+                       # 如："毛利率在 60-85% 之间"
+                       #     "月度收入波动 CV < 0.15"
+                       #     "客户数年均增长 > 20%"
+
+examples:              # <list<string>> 实际公司案例（可选）
+                       # 如: "Salesforce / 飞书 / 钉钉"
+
+typical_sections:      # <list<string>> 典型业务线/部门划分（可选）
+                       # 多业务线公司可能同时有多个部门
+                       # 如: ["订阅收入", "专业服务收入"]
+
+# ---------------------------------------------------------------------------
+# 四、收入结构
+# ---------------------------------------------------------------------------
+revenue:
+  logic:               # <string> 收入逻辑说明
+                       # 描述"钱是怎么收的"
+
+  logic_zh:            # <string> 中文收入逻辑说明
+
+  # ---- 匹配特征 ----
+  recurring_pct_range: # <range> 经常性收入占比范围（可选）
+                       # 0=全部一次性, 1=全部经常性
+                       # 如: [0.85, 1.0] 表示 85%-100% 是经常性收入
+
+  concentration_typical: # <enum> 典型客户集中度（可选）
+                       #   low       — 分散（Top5 < 20%）
+                       #   moderate  — 中等（Top5 20-50%）
+                       #   high      — 集中（Top5 > 50%）
+                       #   extreme   — 极集中（Top1 > 50%）
+
+  unit:                # <enum> 收入计价单位
+                       #   per_seat_per_month    — 每用户/月
+                       #   per_seat_per_year     — 每用户/年
+                       #   per_transaction       — 每笔交易
+                       #   per_project           — 每个项目
+                       #   per_unit              — 每单位产品
+                       #   per_contract          — 每份合同
+                       #   per_lead              — 每条线索/客户
+                       #   per_mile              — 按里程/距离
+                       #   per_hour              — 按时收费
+                       #   per_click             — 按点击/展示
+                       #   per_commission_pct    — 按交易额比例
+                       #   mixed                 — 复合计价
+                       #   not_applicable        — 不适用
+
+  # ---- 财务模型参数 ----
+  typical_growth_driver: # <enum> 核心增长驱动变量
+                       #   new_customers        — 新增客户数
+                       #   average_order_value  — 客单价
+                       #   transaction_volume   — 交易量
+                       #   user_base            — 用户基数
+                       #   traffic              — 流量/访问量
+                       #   project_count        — 项目数
+                       #   price_increase       — 涨价
+                       #   expansion_revenue    — 扩容/增购收入
+                       #   commission_rate      — 抽佣比例
+                       #   ad_inventory         — 广告库存
+                       #   mixed                — 多因素驱动
+
+  secondary_drivers:   # <list<enum>> 次要增长驱动变量（可选）
+                       # 值同上
+
+# ---------------------------------------------------------------------------
+# 五、成本结构
+# ---------------------------------------------------------------------------
+cost:
+  logic:               # <string> 成本逻辑说明
+
+  logic_zh:            # <string> 中文成本逻辑说明
+
+  # ---- 匹配特征 ----
+  typical_cogs_rate:   # <number> 典型 COGS 率（占收入比例，0-1）
+                       # 用于匹配时的基准值
+
+  cogs_range:          # <range> COGS 率合理范围（可选）
+                       # 如: [0.10, 0.35]
+
+  cogs_drivers:        # <list<string>> COGS 构成要素
+                       # 如: ["原材料", "服务器", "支付手续费", "物流"]
+
+  gross_margin_quality: # <enum> 毛利率质量（可选）
+                        #   high_sustainable    — 高且可持续（有护城河）
+                        #   high_but_competitive — 高但有竞争压力
+                        #   moderate_stable     — 中等且稳定
+                        #   moderate_compressed  — 中等且被压缩
+                        #   low_thin            — 薄利
+                        #   negative            — 负毛利（烧钱获客等）
+
+  # ---- 可扩展性 ----
+  marginal_cost:       # <enum> 边际成本（可选）
+                       #   near_zero     — 接近零（数字产品）
+                       #   low           — 低（平台）
+                       #   moderate      — 中等
+                       #   high          — 高（制造/硬件）
+                       #   per_unit_const  — 每单位恒定
+
+# ---------------------------------------------------------------------------
+# 六、费用结构基准
+# ---------------------------------------------------------------------------
+expense_norms:         # <dict<enum, range>> 费用率基准（占收入比例区间，0-1）
+  sales_marketing:     # <range> 销售和市场费用率区间
+  rd:                  # <range> 研发费用率区间
+  g_and_a:             # <range> 行政和管理费用率区间
+
+# ---------------------------------------------------------------------------
+# 七、单位经济模型（UE）
+# ---------------------------------------------------------------------------
+unit_economics:        # <dict> 单位经济模型（可选，仅适用于有 UE 概念的模型）
+  revenue_unit:        # <string> 单位经济的基本单元描述
+  has_cac:             # <boolean> 是否有获客成本概念
+  has_ltv:             # <boolean> 是否有客户生命周期价值概念
+  has_payback_period:  # <boolean> 是否有回收周期概念
+  has_churn:           # <boolean> 是否有流失率概念
+  typical_ltv_cac:     # <range> 典型 LTV/CAC 比（可选）
+  typical_cac_payback: # <number> 典型 CAC 回收月数（可选）
+
+# ---------------------------------------------------------------------------
+# 八、关键财务指标基准
+# ---------------------------------------------------------------------------
+benchmarks:            # <dict> 财务指标基准参考值（可选）
+  gross_margin:        # <number> 毛利率中枢（0-1）
+  operating_margin:    # <number> 营业利润率中枢（0-1）
+  revenue_per_employee: # <number> 人均创收（CNY/年）
+  ebitda_margin:       # <number> EBITDA 率中枢（0-1，可选）
+  net_profit_margin:   # <number> 净利率中枢（0-1，可选）
+
+# ---------------------------------------------------------------------------
+# 九、Deep-dive 模块挂载（用于 init 阶段自动选择 deep-dive 类型）
+# ---------------------------------------------------------------------------
+recommended_deep_dives: # <list> 推荐挂载的 deep-dive 模块（可选）
+                         # 值参考 deep_dives.py 中的 DEEP_DIVE_REGISTRY
+                         # 如: ["b2b_project_pnl", "saas_analysis", "customer_deep_dive"]
+
+# ---------------------------------------------------------------------------
+# 十、备注
+# ---------------------------------------------------------------------------
+notes:                 # <string> 补充说明（可选）
+notes_zh:              # <string> 中文补充说明（可选）

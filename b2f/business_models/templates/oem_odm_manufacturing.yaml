@@ -1,0 +1,71 @@
+id: oem_odm_manufacturing
+name: OEM/ODM Manufacturing
+name_zh: 代工制造 (OEM/ODM)
+
+taxonomy:
+  class: product
+  customer: b2b
+  revenue_model: one_time
+  industry_tags: [manufacturing, hardware, electronics, industrial]
+
+description: >-
+  Produces goods according to designs specified by the client (OEM)
+  or produces generic products that clients can brand as their own (ODM).
+description_zh: >-
+  按客户提供的设计规格生产（OEM），或生产通用产品供客户贴牌（ODM）。
+  收入来自订单合同，按批次/数量结算。
+
+signals:
+  - "客户数通常较少（< 50），单个客户收入占比高"
+  - "毛利率偏低，通常在 15-30%"
+  - "收入波动大，取决于接单周期"
+  - "原材料成本占 COGS 比例高（> 60%）"
+  - "存在合理的应收账款账期（30-90天）"
+  - "设备/厂房等固定资产投入大"
+  - "收入与产能利用率高度相关"
+
+examples:
+  - "富士康 (Foxconn)"
+  - "台积电 (TSMC) — 纯代工"
+  - "立讯精密"
+  - "华星光电"
+
+typical_sections:
+  - "代工收入"
+  - "模具/开发费收入"
+
+revenue:
+  logic: "按订单批次结算，单价 = 成本 + 约定利润率"
+  logic_zh: "按订单批次结算，单价 = 成本 + 约定利润率"
+  recurring_pct_range: null
+  concentration_typical: high
+  unit: per_unit
+  typical_growth_driver: project_count
+  secondary_drivers: [average_order_value]
+
+cost:
+  logic: "成本以原材料和直接人工为主，制造费用按批分摊"
+  logic_zh: "成本以原材料和直接人工为主，制造费用按批分摊"
+  typical_cogs_rate: 0.75
+  cogs_range: [0.65, 0.85]
+  cogs_drivers: ["原材料", "直接人工", "设备折旧", "水电能耗", "模具分摊"]
+  gross_margin_quality: low_thin
+  marginal_cost: per_unit_const
+
+expense_norms:
+  sales_marketing: [0.02, 0.06]
+  rd: [0.01, 0.04]
+  g_and_a: [0.04, 0.08]
+
+unit_economics: null
+
+benchmarks:
+  gross_margin: 0.22
+  operating_margin: 0.06
+  revenue_per_employee: 400000
+
+recommended_deep_dives: []
+
+notes: >-
+  OEM/ODM 的财务核心是产能利用率和订单周转。毛利率受原材料波动影响大，
+  营业利润率受产能利用率影响大。应收账款管理是关键风控点。

@@ -1,0 +1,79 @@
+id: insurance_agency
+name: Insurance Agency / Brokerage
+name_zh: 保险中介/经纪
+
+taxonomy:
+  class: finance
+  customer: b2c
+  revenue_model: commission
+  industry_tags: [finance, insurance, brokerage, wealth_management]
+
+description: >-
+  Acts as an intermediary between insurance companies and customers,
+  earning commissions on policies sold. May also provide advisory
+  and claims assistance services.
+description_zh: >-
+  作为保险公司和客户之间的中介，销售保险产品并按保费比例
+  获取佣金收入。也提供保险咨询、理赔协助等增值服务。
+
+signals:
+  - "毛利率较高（50-80%），主要成本是销售团队薪酬"
+  - "收入与保费规模和佣金率正相关"
+  - "首年佣金（FYC）远高于续期佣金"
+  - "销售团队规模和人均产能是核心 KPI"
+  - "13个月/25个月续保率是质量指标"
+  - "监管合规要求高"
+  - "季节性不明显，但受政策影响大"
+  - "客户信任和品牌是核心资产"
+
+examples:
+  - "众安在线（保险科技）"
+  - "水滴保"
+  - "慧择保险"
+  - "Aon / Marsh（经纪）"
+  - "明亚保险经纪"
+
+typical_sections:
+  - "首年佣金收入 (FYC)"
+  - "续期佣金收入"
+  - "经纪/顾问服务费"
+  - "理赔服务收入"
+
+revenue:
+  logic: "按销售保费的一定比例（佣金率）获取佣金，首年佣金率远高于续期"
+  logic_zh: "按销售保费的一定比例（佣金率）获取佣金，首年佣金率远高于续期"
+  recurring_pct_range: [0.30, 0.60]
+  concentration_typical: moderate
+  unit: per_commission_pct
+  typical_growth_driver: new_customers
+  secondary_drivers: [transaction_volume, commission_rate]
+
+cost:
+  logic: "以销售团队薪酬和渠道费用为主"
+  logic_zh: "以销售团队薪酬和渠道费用为主"
+  typical_cogs_rate: 0.35
+  cogs_range: [0.20, 0.50]
+  cogs_drivers: ["销售佣金", "渠道费用", "平台技术", "合规"]
+  gross_margin_quality: high_but_competitive
+  marginal_cost: moderate
+
+expense_norms:
+  sales_marketing: [0.10, 0.25]
+  rd: [0.02, 0.08]
+  g_and_a: [0.06, 0.12]
+
+unit_economics:
+  revenue_unit: "每客户生命周期保费"
+  has_cac: true
+  has_ltv: true
+  has_payback_period: true
+  has_churn: true
+  typical_ltv_cac: [4.0, 8.0]
+  typical_cac_payback: 24
+
+benchmarks:
+  gross_margin: 0.60
+  operating_margin: 0.12
+  revenue_per_employee: 500000
+
+recommended_deep_dives: []

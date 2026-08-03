@@ -1,0 +1,79 @@
+id: platform_commission
+name: Platform Commission
+name_zh: 平台佣金（电商平台/交易平台/保险中介）
+
+taxonomy_match:
+  revenue_model: [commission, transaction]
+  customer: [marketplace_multi, mixed, b2c, b2b]
+
+revenue:
+  logic_zh: "平台撮合交易抽佣：GMV × 抽佣率（或按交易笔数/交易额抽成）。"
+  formula_zh: "收入 = GMV × take_rate（佣金率）"
+  mode: gmv_based
+  layers: [gross, valid, recognized, collected]
+  core_drivers:
+    - name: gmv
+      zh: 交易总额 GMV
+      desc: "平台促成交易总额；受买家人数×交易频次×客单价驱动。"
+      source: transactions.amount.sum()
+    - name: take_rate
+      zh: 抽佣率
+      desc: "平台抽成比例；受品类/商家等级/竞争影响。"
+      source: revenue / gmv
+    - name: seller_count
+      zh: 活跃商家数
+      desc: "供给端规模；双边网络效应的核心。"
+      source: sellers.count(active)
+  key_metrics:
+    - name: gmv
+      zh: GMV
+      formula: "Σ 交易金额"
+    - name: take_rate
+      zh: 抽佣率
+      formula: "平台收入 / GMV"
+      benchmark: [0.05, 0.20]
+    - name: commission_revenue
+      zh: 佣金收入
+      formula: "GMV × 抽佣率"
+    - name: buyer_seller_ratio
+      zh: 供需比
+      formula: "买家数 / 卖家数；衡量网络健康度"
+    - name: repeat_purchase
+      zh: 复购率
+      formula: "买家重复交易占比"
+    - name: gross_margin
+      zh: 毛利率
+      formula: "（佣金收入 - 支付/履约成本）/ 佣金收入"
+      benchmark: [0.70, 0.90]
+
+cost:
+  logic_zh: "平台运营成本为主（支付/客服/风控/履约补贴），相对固定+规模效应。"
+  cogs_source: none
+  margin_benchmark: [0.70, 0.90]
+  margin_quality: high_sustainable
+
+customer:
+  dimensions: [seller_tier, category, region, new_old]
+  metrics:
+    - name: gmv
+      zh: GMV
+      desc: "按品类/商家等级拆分"
+    - name: take_rate
+      zh: 抽佣率
+      desc: "分品类的实际抽佣率差异"
+    - name: seller_concentration
+      zh: 商家集中度
+      desc: "Top 商家 GMV 占比；供给依赖风险"
+    - name: buyer_retention
+      zh: 买家留存
+      desc: "买家重复购买行为"
+    - name: seller_churn
+      zh: 商家流失
+      desc: "商家退出率"
+
+funnel:
+  source: usage_events
+  stages: [入驻, 上架, 首笔交易, 活跃交易, 复购/续约]
+  key_metric_zh: "入驻→首笔交易转化 + 交易复购率 + 商家续约"
+
+data_views: [transactions, sellers, buyers, products]

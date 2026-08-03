@@ -1,0 +1,103 @@
+id: saas_b2b_subscription
+name: SaaS B2B Subscription
+name_zh: SaaS B2B 订阅制
+
+taxonomy:
+  class: product
+  customer: b2b
+  revenue_model: subscription
+  industry_tags: [software, tech, saas, enterprise_software]
+
+description: >-
+  Provides cloud-based software to business customers on a recurring
+  subscription basis (monthly/annual per-seat or usage-based pricing).
+  Revenue is highly predictable with high gross margins.
+description_zh: >-
+  向企业客户提供云软件服务，按 seat/使用量按月或按年收取订阅费。
+  收入可预测性高，毛利率高，边际成本接近零。
+
+signals:
+  - "毛利率高（65-85%），服务器和基础设施是主要 COGS"
+  - "月度收入稳定，变异系数 CV < 0.15"
+  - "存在流失率（churn），但留存客户收入稳定"
+  - "客户数和 ARPU 是核心驱动"
+  - "有增购/扩容收入（expansion revenue）"
+  - "实施周期短（相对传统软件）"
+  - "研发费用占比高（15-25%）"
+  - "NPS/客户满意度是重要的非财务指标"
+
+examples:
+  - "Salesforce"
+  - "Slack"
+  - "飞书 (Feishu/Lark)"
+  - "钉钉 (DingTalk)"
+
+typical_sections:
+  - "订阅收入"
+  - "实施/迁移服务收入"
+  - "增值服务/API 调用收入"
+
+revenue:
+  logic: "按用户数/使用量定期（月/季/年）收费，自动续费"
+  logic_zh: "按用户数/使用量定期（月/季/年）收费，自动续费"
+  recurring_pct_range: [0.85, 1.0]
+  concentration_typical: moderate
+  unit: per_seat_per_month
+  typical_growth_driver: new_customers
+  secondary_drivers: [arpu, expansion_revenue]
+
+cost:
+  logic: "云基础设施（服务器/带宽）+ 支付手续费 + 客户支持"
+  logic_zh: "云基础设施（服务器/带宽）+ 支付手续费 + 客户支持"
+  typical_cogs_rate: 0.22
+  cogs_range: [0.15, 0.35]
+  cogs_drivers: ["服务器/带宽", "云服务费", "支付手续费", "客户支持人员"]
+  gross_margin_quality: high_sustainable
+  marginal_cost: near_zero
+
+expense_norms:
+  sales_marketing: [0.18, 0.30]
+  rd: [0.15, 0.25]
+  g_and_a: [0.05, 0.10]
+
+unit_economics:
+  revenue_unit: "每客户每月收入 (ARPU)"
+  has_cac: true
+  has_ltv: true
+  has_payback_period: true
+  has_churn: true
+  typical_ltv_cac: [3.0, 6.0]
+  typical_cac_payback: 18
+
+benchmarks:
+  gross_margin: 0.75
+  operating_margin: 0.10
+  revenue_per_employee: 800000
+
+recommended_deep_dives:
+  - saas_analysis
+
+# ---- 分析规格（模板驱动引擎用）----
+detection_signals:
+  table_names: [订阅, 用户, 套餐, 续费, 账单, 席位, 企业]
+  column_names: [订阅, 套餐, 续费, 到期, seat, 席位, ARPU, 流失, 账单, 周期]
+  structural:
+    - "有订阅/账单记录，含用户、套餐、周期金额"
+    - "有用户/企业账户表"
+    - "收入模式为定期计费（月/年）"
+
+data_requirements:
+  subscriptions:
+    name_zh: 订阅/账单
+    fields:
+      date:       {hints: [计费日期, 账单日期, 期间, 日期], type: date, required: true}
+      user:       {hints: [用户, 客户, 企业], type: text}
+      plan:       {hints: [套餐, 版本, plan], type: enum}
+      amount:     {hints: [金额, 订阅费, 费用], type: number, required: true}
+      seats:      {hints: [席位, seat, 人数], type: number}
+      renew_date: {hints: [到期, 续费], type: date}
+  users:
+    name_zh: 用户/账户
+    fields:
+      user:          {hints: [用户ID, 客户ID, 企业ID], type: text}
+      register_date: {hints: [注册日期, 开通日期], type: date}

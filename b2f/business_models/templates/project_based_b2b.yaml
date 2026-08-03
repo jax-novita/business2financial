@@ -1,0 +1,98 @@
+id: project_based_b2b
+name: Project-based B2B Engineering
+name_zh: 项目制工程
+
+taxonomy:
+  class: service
+  customer: b2b
+  revenue_model: one_time
+  industry_tags: [construction, engineering, manufacturing, industrial, infrastructure]
+
+description: >-
+  Delivers large-scale engineering, construction, or EPC (Engineering,
+  Procurement, Construction) projects on a contract basis. Revenue
+  recognized over project lifecycle, often milestone-based.
+description_zh: >-
+  按合同承接工程/项目（EPC、工程总包等），按项目里程碑确认收入。
+  周期长、金额大、资金占用高，取决于项目管理能力。
+
+signals:
+  - "项目周期长（6个月到数年）"
+  - "单项目金额大（百万到亿级）"
+  - "毛利率中等偏低（10-25%）"
+  - "同时进行的项目数不多（几个到十几个）"
+  - "收入和现金流不同步（按进度确认 vs 按节点回款）"
+  - "分包成本占比较高"
+  - "客户数量少，集中度高"
+  - "应收账款账期长，资金压力大"
+  - "招投标费用是销售成本的一部分"
+
+examples:
+  - "中国建筑"
+  - "中国中铁"
+  - "ABB（工程板块）"
+  - "西门子（项目业务）"
+
+typical_sections:
+  - "工程总包收入"
+  - "设计咨询收入"
+  - "设备供应收入"
+  - "运维服务收入"
+
+revenue:
+  logic: "按合同金额 × 完工百分比法确认收入，按里程碑开票"
+  logic_zh: "按合同金额 × 完工百分比法确认收入，按里程碑开票"
+  recurring_pct_range: null
+  concentration_typical: extreme
+  unit: per_project
+  typical_growth_driver: project_count
+  secondary_drivers: [average_order_value]
+
+cost:
+  logic: "直接材料费 + 分包工程费 + 人工作业费 + 设备租赁"
+  logic_zh: "直接材料费 + 分包工程费 + 人工作业费 + 设备租赁"
+  typical_cogs_rate: 0.82
+  cogs_range: [0.70, 0.90]
+  cogs_drivers: ["原材料", "分包工程", "人工", "设备租赁", "项目管理"]
+  gross_margin_quality: low_thin
+  marginal_cost: high
+
+expense_norms:
+  sales_marketing: [0.01, 0.04]
+  rd: [0.01, 0.03]
+  g_and_a: [0.03, 0.07]
+
+unit_economics: null
+
+benchmarks:
+  gross_margin: 0.18
+  operating_margin: 0.06
+  revenue_per_employee: 600000
+
+recommended_deep_dives:
+  - b2b_project_pnl
+
+# ---- 分析规格（模板驱动引擎用）----
+detection_signals:
+  table_names: [项目, 合同, 里程碑, 客户, 招投标, 交付]
+  column_names: [项目编号, 合同金额, 里程碑, 完工, 进度, 验收, 交付, 预收款]
+  structural:
+    - "有项目/合同表，单项目金额大（百万到亿级）"
+    - "客户数量少（几十个以内），集中度高"
+    - "有里程碑/进度/验收节点"
+
+data_requirements:
+  projects:
+    name_zh: 项目/合同
+    fields:
+      project:   {hints: [项目编号, 项目名称, 合同编号], type: text, required: true}
+      customer:  {hints: [客户], type: text}
+      date:      {hints: [签约日期, 合同日期, 开工日期, 日期], type: date, required: true}
+      amount:    {hints: [合同金额, 项目金额, 金额], type: number, required: true}
+      status:    {hints: [项目状态, 状态], type: enum}
+      milestone: {hints: [里程碑, 进度], type: text}
+      recognized: {hints: [确认收入, 完工金额], type: number}
+  customers:
+    name_zh: 客户
+    fields:
+      customer: {hints: [客户编号, 客户], type: text}

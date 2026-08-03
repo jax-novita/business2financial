@@ -1,0 +1,76 @@
+id: subscription_b2c
+name: B2C Subscription / Content
+name_zh: B2C 订阅/内容付费
+
+taxonomy_match:
+  revenue_model: subscription
+  customer: b2c
+
+revenue:
+  logic_zh: "面向消费者订阅：付费用户数 × ARPU；留存决定长期收入。"
+  formula_zh: "MRR = 付费用户数 × ARPU；增长靠 注册转化 × 留存"
+  mode: subscription_based
+  layers: []
+  core_drivers:
+    - name: paying_users
+      zh: 付费用户数
+      desc: "MRR 基数；受注册用户 × 付费转化率驱动。"
+      source: subscriptions.count(active)
+    - name: arpu
+      zh: 客单价 ARPU
+      desc: "平均每付费用户月收入；受定价/套餐结构影响。"
+      source: mrr / paying_users
+    - name: retention
+      zh: 留存率
+      desc: "用户留存（月留存/次月留存），订阅业务的生命线。"
+      source: cohort retention
+  key_metrics:
+    - name: mrr
+      zh: 月度经常性收入
+      formula: "Σ 各付费用户当月收入"
+    - name: pay_conversion
+      zh: 付费转化率
+      formula: "付费用户 / 注册用户"
+      benchmark: [0.02, 0.08]
+    - name: churn_rate
+      zh: 月流失率
+      formula: "流失用户 / 期初付费用户"
+      benchmark: [0.02, 0.08]
+    - name: retention_m
+      zh: 留存率
+      formula: "次月留存/多期 cohort 留存曲线"
+    - name: ltv
+      zh: 客户终身价值 LTV
+      formula: "ARPU × 平均生命周期"
+
+cost:
+  logic_zh: "内容/带宽成本为主，规模效应明显；获客（投放）成本高。"
+  cogs_source: content_cost
+  margin_benchmark: [0.60, 0.80]
+  margin_quality: high_but_competitive
+
+customer:
+  dimensions: [channel, cohort, plan]
+  metrics:
+    - name: paying_users
+      zh: 付费用户数
+      desc: "付费用户规模与增长"
+    - name: arpu
+      zh: 客单价
+      desc: "按渠道/套餐拆分"
+    - name: retention
+      zh: 留存率
+      desc: "cohort 留存曲线，识别留存断崖"
+    - name: pay_conversion
+      zh: 付费转化率
+      desc: "注册→付费漏斗转化"
+    - name: cac
+      zh: 获客成本
+      desc: "投放获客成本，看 CAC/LTV"
+
+funnel:
+  source: traffic_events
+  stages: [曝光, 注册, 试用, 付费, 续费]
+  key_metric_zh: "注册→付费转化率 + 续费率 + 留存曲线"
+
+data_views: [subscriptions, customers, usage, traffic]

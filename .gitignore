@@ -1,22 +1,22 @@
-# ===== 会传上去的是源码 =====
-# b2f/*.py、requirements.txt、README.md、.gitignore
-# 这些是你需要的，不会传的是下面这些：
+# Files committed are source code
+# b2f/*.py, requirements.txt, README.md, .gitignore
+# Everything below is NOT committed
 
-# ---------- 安全 ----------
-.env                          # API Key、密码等敏感信息
-*.key                         # 私钥文件
-config.local.json             # 本地配置覆盖
+# ---------- Security ----------
+.env
+*.key
+config.local.json
 
-# ---------- 生成/编译产物 ----------
-output/                       # 所有分析报告、JSON、dashboard HTML
-test_data/                    # 测试用的业务数据
-dist/                         # pip build 产物
-build/                        # 编译中间文件
-*.egg-info/                   # Python 包元信息
-*.pyc                         # Python 字节码
-__pycache__/                  # Python 缓存
+# ---------- Generated / build artifacts ----------
+output/
+test_data/
+dist/
+build/
+*.egg-info/
+*.pyc
+__pycache__/
 
-# ---------- 虚拟环境（很大，千万不能传）----------
+# ---------- Virtual envs ----------
 venv/
 .venv/
 env/
@@ -24,12 +24,12 @@ env/
 myenv/
 pyenv/
 
-# ---------- IDE/编辑器 ----------
-.vscode/                      # VS Code 配置
-.idea/                        # PyCharm 配置
-*.swp                         # vim 临时文件
-*~                            # vim 备份文件
+# ---------- IDE / editor ----------
+.vscode/
+.idea/
+*.swp
+*~
 
-# ---------- OS 垃圾文件 ----------
-.DS_Store                     # macOS
-Thumbs.db                     # Windows
+# ---------- OS junk files ----------
+.DS_Store
+Thumbs.db

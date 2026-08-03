@@ -1,0 +1,79 @@
+id: advertising_platform
+name: Advertising-driven Platform
+name_zh: 广告驱动平台
+
+taxonomy:
+  class: platform
+  customer: marketplace_multi
+  revenue_model: advertising
+  industry_tags: [internet, media, advertising, tech, social_media]
+
+description: >-
+  Provides free content, social networking, or tools to attract users,
+  then monetizes through targeted advertising. Revenue is driven by
+  user engagement, ad inventory, and CPM/CPC pricing.
+description_zh: >-
+  通过免费内容、社交或工具服务吸引用户，再通过广告变现。
+  收入驱动力是用户活跃度、广告库存和千次展示/点击价格。
+
+signals:
+  - "毛利率很高（70-90%），基础设施是主要成本"
+  - "用户数/DAU/MAU 是核心指标"
+  - "收入与用户使用时长和广告加载量相关"
+  - "研发投入高（持续优化推荐算法和广告系统）"
+  - "获得用户注意力是竞争核心"
+  - "存在平台效应——更多用户吸引更多广告主"
+  - "受宏观环境影响——广告预算顺周期性"
+  - "数据合规成本日益增加"
+
+examples:
+  - "字节跳动/TikTok"
+  - "Google（广告业务）"
+  - "Meta/Facebook"
+  - "百度"
+  - "快手"
+
+typical_sections:
+  - "品牌广告收入"
+  - "效果广告收入（CPC/CPA）"
+  - "信息流广告收入"
+  - "直播/打赏收入"
+
+revenue:
+  logic: "按展示（CPM）/ 点击（CPC）/ 效果（CPA）向广告主收费"
+  logic_zh: "按展示（CPM）/ 点击（CPC）/ 效果（CPA）向广告主收费"
+  recurring_pct_range: null
+  concentration_typical: moderate
+  unit: per_click
+  typical_growth_driver: user_base
+  secondary_drivers: [traffic, price_increase]
+
+cost:
+  logic: "服务器带宽 + 内容成本 + 流量获取成本"
+  logic_zh: "服务器带宽 + 内容成本 + 流量获取成本"
+  typical_cogs_rate: 0.20
+  cogs_range: [0.10, 0.35]
+  cogs_drivers: ["服务器/带宽", "内容版权/分成", "流量获取 (TAC)", "数据合规"]
+  gross_margin_quality: high_sustainable
+  marginal_cost: near_zero
+
+expense_norms:
+  sales_marketing: [0.10, 0.22]
+  rd: [0.15, 0.30]
+  g_and_a: [0.05, 0.10]
+
+unit_economics:
+  revenue_unit: "每千用户广告收入 (ARPU)"
+  has_cac: true
+  has_ltv: true
+  has_payback_period: false
+  has_churn: true
+  typical_ltv_cac: [4.0, 8.0]
+  typical_cac_payback: null
+
+benchmarks:
+  gross_margin: 0.78
+  operating_margin: 0.20
+  revenue_per_employee: 2000000
+
+recommended_deep_dives: []

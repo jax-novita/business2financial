@@ -162,6 +162,288 @@ def cmd_business_model(args) -> None:
     path = gen.generate_business_model(bm)
     print(f"\n[OK] 商业模式分析: {path}")
 
+def cmd_revenue(args) -> None:
+    """商业收入逻辑模型（重设计核心）：从 ERP 全量数据建立商业模型（v2 引擎）。"""
+    from .loaders.erp_loader import load_erp_bundle
+    from .models.business_model_engine import BusinessModelEngine
+    from .reports.business_model_report import build_tables, generate_excel, generate_json, render_console
+
+    if not args.erp:
+        print("错误: 需要 --erp <xlsx> 指定 ERP 导出文件")
+        sys.exit(1)
+
+    print(f"加载 ERP 数据: {args.erp}")
+    bundle = load_erp_bundle(args.erp)
+    print(bundle.summary())
+    if bundle.notes:
+        print(f"校验: VAT={bundle.notes.get('vat_rate')} 折扣公式偏差={bundle.notes.get('discount_formula_mismatch')}/{bundle.notes.get('discount_formula_total_lines')}")
+
+    print("\n建立商业模型（v2 archetype 驱动）...")
+    bm = BusinessModelEngine(company_name=args.company).analyze(bundle, template_id=args.industry)
+
+    tables = build_tables(bm)
+    render_console(bm, tables)
+
+    out = args.output or f"output/{args.company}_收入模型.xlsx"
+    xlsx = generate_excel(bm, tables, out)
+    json_path = f"output/{args.company}_收入模型.json"
+    generate_json(bm, json_path)
+    print(f"\n[OK] Excel 报告: {xlsx}")
+    print(f"[OK] JSON 摘要: {json_path}")
+
+
+def cmd_detect(args) -> None:
+    """商业模式识别：从原始业务数据表层特征识别，低置信时进入问诊确认。"""
+    from .models.business_model_detector import render_detection
+    from .models.detect_consult import run_detect_with_consult
+
+    if not args.data:
+        print("错误: 需要 --data <文件> 指定原始业务数据")
+        sys.exit(1)
+
+    result = run_detect_with_consult(args.data, mode=args.consult_mode)
+    # 打印识别结果
+    print("\n" + "=" * 64)
+    print(f"商业模式识别 — {result.source}")
+    print("=" * 64)
+    for sheet, cols in result.tables.items():
+        print(f"  {sheet:12s} {len(cols):2d} 列: {', '.join(cols[:8])}{' ...' if len(cols)>8 else ''}")
+    print("\n候选排序（问诊后）：")
+    for c in result.candidates_after[:6]:
+        name = c.get("name_zh", c["template_id"])
+        print(f"  {c['template_id']:26s} {name}  最终分 {c.get('final_score', c.get('confidence', 0)):.2f}")
+    if result.degraded:
+        print("  [注意] 非交互模式：低置信取 top1 降级")
+    if result.consulted:
+        print(f"  [问诊] 已通过 {len(result.consult_log)} 个问题确认，日志如下：")
+        for entry in result.consult_log:
+            print(f"    - {entry['dimension']}: {entry['answer']}")
+    print(f"[OK] 最终模板: {result.top_template_id}")
+
+
+def cmd_map(args) -> None:
+    """自动列映射：按模板数据需求回到原始数据找字段。"""
+    from .models.automapper import AutoMapper, render_mapping
+
+    if not args.data:
+        print("错误: 需要 --data <文件> 指定原始业务数据")
+        sys.exit(1)
+
+    template_id = args.model
+    if not template_id:
+        print("未指定 --model，自动识别商业模式（低置信自动问诊）...")
+        from .models.detect_consult import run_detect_with_consult
+        result = run_detect_with_consult(args.data, mode=args.consult_mode)
+        template_id = result.top_template_id
+        if not template_id:
+            print("错误: 未能识别商业模式，请用 --model 指定模板")
+            sys.exit(1)
+        print(f"采用模板: {template_id}")
+
+    am = AutoMapper()
+    mapping = am.map(args.data, template_id)
+    render_mapping(mapping)
+
+    # 保存映射为 JSON，供后续标准化使用
+    import json
+    import os
+    from .config import OUTPUT_DIR
+    proj_dir = os.path.join(OUTPUT_DIR, "projects")
+    os.makedirs(proj_dir, exist_ok=True)
+    path = os.path.join(proj_dir, f"{template_id}_mapping.json")
+    payload = {
+        "template_id": mapping.template_id,
+        "source": mapping.source,
+        "table_map": mapping.table_map,
+        "column_map": mapping.column_map,
+        "unresolved": mapping.unresolved,
+        "notes": mapping.notes,
+    }
+    with open(path, "w", encoding="utf-8") as f:
+        json.dump(payload, f, ensure_ascii=False, indent=2)
+    print(f"[OK] 映射已保存: {path}")
+
+
+def cmd_pipeline(args) -> None:
+    """全链路：识别（含问诊）→ 自动列映射 → 标准化 → 商业模型。"""
+    from .models.automapper import AutoMapper, render_mapping
+    from .loaders.erp_loader import build_bundle
+    from .models.business_model_engine import BusinessModelEngine
+    from .reports.business_model_report import generate_excel, generate_json, render_console
+    from .models.detect_consult import run_detect_with_consult
+
+    if not args.data:
+        print("错误: 需要 --data <文件> 指定原始业务数据")
+        sys.exit(1)
+
+    print("\n========== [1/5] 识别商业模式（含问诊） ==========")
+    dr = run_detect_with_consult(args.data, mode=args.consult_mode)
+    template_id = args.model or dr.top_template_id
+    if not template_id:
+        print("错误: 未能识别商业模式，请用 --model 指定")
+        sys.exit(1)
+    print(f"采用模板: {template_id}（置信度 {dr.top_confidence:.0%}）")
+
+    print(f"\n========== [2/5] 自动列映射 ==========")
+    am = AutoMapper()
+    mapping = am.map(args.data, template_id)
+    render_mapping(mapping)
+
+    print(f"\n========== [3/5] 标准化 ==========")
+    bundle = build_bundle(args.data, mapping, template_id=template_id)
+    print(bundle.summary())
+    if bundle.notes:
+        print(f"  校验: VAT={bundle.notes.get('vat_rate')} 折扣公式偏差={bundle.notes.get('discount_formula_mismatch')}/{bundle.notes.get('discount_formula_total_lines')}")
+
+    print(f"\n========== [4/5] 商业模型（archetype 驱动） ==========")
+    bm = BusinessModelEngine(company_name=args.company).analyze(bundle, template_id=template_id)
+    render_console(bm, None)
+
+    # 保存结果
+    import json
+    import os
+    from .config import OUTPUT_DIR
+    proj_dir = os.path.join(OUTPUT_DIR, "projects")
+    os.makedirs(proj_dir, exist_ok=True)
+    payload = {
+        "source": args.data,
+        "template_id": template_id,
+        "confidence": dr.top_confidence,
+        "archetype_id": bm.archetype_id,
+        "mode": bm.mode,
+        "table_map": mapping.table_map,
+        "column_map": mapping.column_map,
+        "unresolved": mapping.unresolved,
+        "consult_log": dr.consult_log,
+        "business_model": bm.to_dict(),
+    }
+    out = os.path.join(proj_dir, f"{args.company}_pipeline.json")
+    with open(out, "w", encoding="utf-8") as f:
+        json.dump(payload, f, ensure_ascii=False, indent=2, default=str)
+
+    # 生成报告
+    tables = None
+    try:
+        from .reports.business_model_report import build_tables
+        tables = build_tables(bm)
+        xlsx = generate_excel(bm, tables, os.path.join(proj_dir, f"{args.company}_商业模型.xlsx"))
+        print(f"[OK] Excel 报告: {xlsx}")
+    except Exception as e:
+        print(f"[注意] 报告生成失败: {e}")
+
+    json_path = os.path.join(proj_dir, f"{args.company}_商业模型.json")
+    generate_json(bm, json_path)
+    print(f"[OK] JSON 摘要: {json_path}")
+    print(f"[OK] 全链路完成，结果已保存: {out}")
+
+
+def cmd_extract(args) -> None:
+    """标准化：按映射文件把原始数据加载为标准中间表示（bundle）。"""
+    import json
+    import os
+    from .loaders.erp_loader import build_bundle
+    from .config import OUTPUT_DIR
+
+    if not args.data:
+        print("错误: 需要 --data <文件> 指定原始业务数据")
+        sys.exit(1)
+    if not args.mapping:
+        print("错误: 需要 --mapping <json> 指定映射文件（先运行 map）")
+        sys.exit(1)
+
+    with open(args.mapping, encoding="utf-8") as f:
+        mapping = json.load(f)
+    template_id = args.model or mapping.get("template_id")
+    if not template_id:
+        print("错误: 未能确定模板，请用 --model 指定或确认映射文件含 template_id")
+        sys.exit(1)
+
+    print(f"标准化: {args.data} ← 模板 {template_id}")
+    bundle = build_bundle(args.data, mapping, template_id=template_id)
+    print(bundle.summary())
+    if bundle.notes:
+        print(f"  校验: VAT={bundle.notes.get('vat_rate')} 折扣公式偏差={bundle.notes.get('discount_formula_mismatch')}/{bundle.notes.get('discount_formula_total_lines')}")
+
+    # 保存 bundle 摘要（bundle 本体可后续导出 parquet）
+    proj_dir = os.path.join(OUTPUT_DIR, "projects")
+    os.makedirs(proj_dir, exist_ok=True)
+    summary_path = os.path.join(proj_dir, f"{args.company}_bundle_summary.json")
+    payload = {
+        "source": args.data,
+        "template_id": template_id,
+        "entities": {name: (len(df) if df is not None else 0) for name, df in [
+            ("orders", bundle.orders), ("lines", bundle.lines), ("products", bundle.products),
+            ("customers", bundle.customers), ("employees", bundle.employees),
+            ("inventory", bundle.inventory), ("subscriptions", getattr(bundle, "subscriptions", None)),
+            ("projects", getattr(bundle, "projects", None)),
+        ]},
+        "notes": {k: (str(v) if not isinstance(v, (int, float)) else v) for k, v in bundle.notes.items()},
+    }
+    with open(summary_path, "w", encoding="utf-8") as f:
+        json.dump(payload, f, ensure_ascii=False, indent=2)
+    print(f"[OK] Bundle 摘要已保存: {summary_path}")
+
+
+def cmd_model(args) -> None:
+    """商业模型：从标准化 bundle + 模板构建商业模型（archetype 驱动）。"""
+    import json
+    import os
+    from .loaders.erp_loader import build_bundle
+    from .models.business_model_engine import BusinessModelEngine
+    from .reports.business_model_report import render_console
+    from .config import OUTPUT_DIR
+
+    if not args.data:
+        print("错误: 需要 --data <文件> 指定原始业务数据")
+        sys.exit(1)
+    if not args.mapping:
+        print("错误: 需要 --mapping <json> 指定映射文件（先运行 map）")
+        sys.exit(1)
+
+    with open(args.mapping, encoding="utf-8") as f:
+        mapping = json.load(f)
+    template_id = args.model or mapping.get("template_id")
+    if not template_id:
+        print("错误: 未能确定模板，请用 --model 指定")
+        sys.exit(1)
+
+    print(f"构建商业模型: 模板 {template_id}")
+    bundle = build_bundle(args.data, mapping, template_id=template_id)
+    bm = BusinessModelEngine(company_name=args.company).analyze(bundle, template_id=template_id)
+    render_console(bm, None)
+
+    proj_dir = os.path.join(OUTPUT_DIR, "projects")
+    os.makedirs(proj_dir, exist_ok=True)
+    json_path = os.path.join(proj_dir, f"{args.company}_商业模型.json")
+    from .reports.business_model_report import generate_json
+    generate_json(bm, json_path)
+    print(f"[OK] JSON 摘要: {json_path}")
+
+
+def cmd_report(args) -> None:
+    """报告导出：从商业模型 JSON 生成 Excel / JSON。"""
+    import json
+    import os
+    from .reports.business_model_report import build_tables, generate_excel, render_console
+    from .config import OUTPUT_DIR
+
+    if not args.model_json:
+        print("错误: 需要 --model-json <文件> 指定商业模型 JSON（先运行 model）")
+        sys.exit(1)
+
+    with open(args.model_json, encoding="utf-8") as f:
+        data = json.load(f)
+    from .models.business_model_engine import BusinessModel
+    bm = BusinessModel(**{k: v for k, v in data.items() if k in BusinessModel.__dataclass_fields__})
+
+    tables = build_tables(bm)
+    render_console(bm, tables)
+
+    out = args.output or os.path.join(OUTPUT_DIR, "projects", f"{bm.company_name}_商业模型.xlsx")
+    xlsx = generate_excel(bm, tables, out)
+    print(f"[OK] Excel 报告: {xlsx}")
+
+
 def cmd_financial_model(args) -> None:
     """仅生成财务模型。"""
     config, bundle, bm = _load_and_analyze(args)
@@ -659,6 +941,62 @@ def main():
     p_bm = sub.add_parser("business-model", help="仅生成商业模式分析")
     _add_common_args(p_bm)
     p_bm.set_defaults(func=cmd_business_model)
+
+    def _add_consult_mode(p):
+        p.add_argument("--consult-mode", choices=["interactive", "non_interactive", "no_consult"],
+                       default="interactive",
+                       help="识别问诊模式：interactive=低置信问诊(默认) / non_interactive=取top1降级 / no_consult=跳过")
+
+    # map — 自动列映射识别
+    p_map = sub.add_parser("map", help="自动列映射：按模板数据需求回原始数据找字段")
+    p_map.add_argument("--data", help="原始业务数据文件（xlsx/csv）")
+    p_map.add_argument("--model", help="商业模式模板 ID（如 industrial_distribution；缺省自动识别）")
+    _add_consult_mode(p_map)
+    p_map.set_defaults(func=cmd_map)
+
+    # extract — 标准化
+    p_ext = sub.add_parser("extract", help="标准化：按映射把原始数据加载为标准 bundle")
+    p_ext.add_argument("--data", help="原始业务数据文件（xlsx/csv）")
+    p_ext.add_argument("--mapping", help="映射 JSON 路径（map 命令产物）")
+    p_ext.add_argument("--company", default="Sample Co.", help="公司名称")
+    p_ext.add_argument("--model", help="商业模式模板 ID（缺省从映射读取）")
+    p_ext.set_defaults(func=cmd_extract)
+
+    # model — 商业模型构建
+    p_mdl = sub.add_parser("model", help="商业模型：从 bundle 构建（archetype 驱动）")
+    p_mdl.add_argument("--data", help="原始业务数据文件（xlsx/csv）")
+    p_mdl.add_argument("--mapping", help="映射 JSON 路径（map 命令产物）")
+    p_mdl.add_argument("--company", default="Sample Co.", help="公司名称")
+    p_mdl.add_argument("--model", help="商业模式模板 ID（缺省从映射读取）")
+    p_mdl.set_defaults(func=cmd_model)
+
+    # report — 报告导出
+    p_rpt = sub.add_parser("report", help="报告导出：从商业模型 JSON 生成 Excel")
+    p_rpt.add_argument("--model-json", help="商业模型 JSON 路径（model 命令产物）")
+    p_rpt.add_argument("--output", help="输出 xlsx 路径")
+    p_rpt.set_defaults(func=cmd_report)
+
+    # pipeline — 全链路：detect → map → standardize → model → report
+    p_pipe = sub.add_parser("pipeline", help="全链路：识别→列映射→标准化→商业模型→报告")
+    p_pipe.add_argument("--data", help="原始业务数据文件（xlsx/csv）")
+    p_pipe.add_argument("--company", default="Sample Co.", help="公司名称")
+    p_pipe.add_argument("--model", help="商业模式模板 ID（缺省自动识别）")
+    _add_consult_mode(p_pipe)
+    p_pipe.set_defaults(func=cmd_pipeline)
+
+    # detect — 商业模式识别（含问诊）
+    p_det = sub.add_parser("detect", help="商业模式识别：从原始数据表层特征识别，低置信问诊确认")
+    p_det.add_argument("--data", help="原始业务数据文件（xlsx/csv）")
+    _add_consult_mode(p_det)
+    p_det.set_defaults(func=cmd_detect)
+
+    # revenue — 商业收入逻辑模型（重设计核心）
+    p_rev = sub.add_parser("revenue", help="商业收入逻辑模型：从 ERP 全量数据建立收入模型")
+    p_rev.add_argument("--erp", help="ERP 导出 xlsx 路径（含销售订单/订单明细/产品目录/客户档案/销售业绩/库存明细）")
+    p_rev.add_argument("--company", default="Sample Co.", help="公司名称")
+    p_rev.add_argument("--industry", default="industrial_distribution", help="业态")
+    p_rev.add_argument("--output", help="输出 xlsx 路径")
+    p_rev.set_defaults(func=cmd_revenue)
 
     # financial-model
     p_fm = sub.add_parser("financial-model", help="仅生成财务模型")

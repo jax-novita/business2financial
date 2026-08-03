@@ -1,0 +1,76 @@
+id: ecommerce_marketplace
+name: E-commerce Marketplace
+name_zh: 电商平台
+
+taxonomy:
+  class: platform
+  customer: marketplace_multi
+  revenue_model: commission
+  industry_tags: [ecommerce, retail, internet, marketplace]
+
+description: >-
+  Operates a platform connecting third-party sellers with buyers.
+  Does not own inventory; revenue comes from commission fees on transactions.
+description_zh: >-
+  运营平台连接买卖双方，不自持库存，收入主要来自交易抽佣。
+  也可能包含广告、营销工具等增值服务收入。
+
+signals:
+  - "毛利率高（60-90%），因为 COGS 不含采购成本"
+  - "主要成本是技术研发和市场推广"
+  - "交易额（GMV）是核心指标，收入按抽佣比例映射"
+  - "网络效应——供需双方互相吸引"
+  - "交易笔数极大，单笔佣金小"
+  - "客户包括买家和卖家两群，KPI 不一样"
+  - "研发费用占比较高（15-30%）"
+  - "卖家管理/风控是运营重心"
+
+examples:
+  - "淘宝/天猫"
+  - "拼多多"
+  - "Shopee"
+  - "Etsy"
+
+typical_sections:
+  - "佣金收入"
+  - "广告/营销服务收入"
+  - "卖家工具/服务收入"
+
+revenue:
+  logic: "按交易额（GMV）的一定比例抽取佣金，叠加广告和增值服务费"
+  logic_zh: "按交易额（GMV）的一定比例抽取佣金，叠加广告和增值服务费"
+  recurring_pct_range: null
+  concentration_typical: low
+  unit: per_commission_pct
+  typical_growth_driver: transaction_volume
+  secondary_drivers: [commission_rate, user_base]
+
+cost:
+  logic: "平台运营成本以技术研发、支付手续费和服务器为主"
+  logic_zh: "平台运营成本以技术研发、支付手续费和服务器为主"
+  typical_cogs_rate: 0.20
+  cogs_range: [0.10, 0.30]
+  cogs_drivers: ["服务器/带宽", "支付手续费", "风控成本", "客服"]
+  gross_margin_quality: high_sustainable
+  marginal_cost: near_zero
+
+expense_norms:
+  sales_marketing: [0.15, 0.35]
+  rd: [0.15, 0.30]
+  g_and_a: [0.05, 0.10]
+
+unit_economics:
+  revenue_unit: "每活跃买家/每年贡献的佣金收入"
+  has_cac: true
+  has_ltv: true
+  has_payback_period: true
+  has_churn: false
+  typical_ltv_cac: null
+  typical_cac_payback: null
+
+benchmarks:
+  gross_margin: 0.75
+  operating_margin: 0.10
+  revenue_per_employee: 1500000
+
+recommended_deep_dives: []

@@ -1,0 +1,78 @@
+id: subscription_b2b
+name: B2B SaaS Subscription
+name_zh: B2B SaaS 订阅
+
+taxonomy_match:
+  revenue_model: subscription
+  customer: b2b
+
+revenue:
+  logic_zh: "订阅制：客户按月/年付费，经常性收入为主。"
+  formula_zh: "MRR = 付费客户数 × ARPU；增长靠 新购 + 扩张（NRR）- 流失"
+  mode: subscription_based
+  layers: []
+  core_drivers:
+    - name: paid_customers
+      zh: 付费客户数
+      desc: "MRR 的基数；受 新增 - 流失 驱动。"
+      source: subscriptions.count(active)
+    - name: arpu
+      zh: 客单价 ARPU
+      desc: "平均每客户每月收入；受 plan 结构/定价影响。"
+      source: mrr / paid_customers
+    - name: nrr
+      zh: 净收入留存 NRR
+      desc: "净收入留存率 = (起始MRR + 扩张 - 流失 - 收缩)/起始MRR；衡量客户资产质量。"
+      source: (expansion - contraction - churn) / base_mrr
+  key_metrics:
+    - name: mrr
+      zh: 月度经常性收入 MRR
+      formula: "Σ 各客户当月订阅收入"
+    - name: nrr
+      zh: 净收入留存率
+      formula: "（起始MRR + 扩张 - 收缩 - 流失）/ 起始MRR"
+      benchmark: [1.00, 1.20]
+    - name: grr
+      zh: 毛收入留存率
+      formula: "不含扩张的收入留存；越低越依赖拉新"
+      benchmark: [0.85, 0.95]
+    - name: churn_rate
+      zh: 客户流失率
+      formula: "流失客户 / 期初客户"
+      benchmark: [0.01, 0.05]
+    - name: ltv_cac
+      zh: LTV/CAC 比
+      formula: "客户终身价值 / 获客成本"
+      benchmark: [3.0, 5.0]
+
+cost:
+  logic_zh: "无产品 COGS（软件边际成本近零）；主要成本是获客 CAC + 服务交付成本。"
+  cogs_source: none
+  margin_benchmark: [0.70, 0.85]
+  margin_quality: high_sustainable
+
+customer:
+  dimensions: [plan, cohort, industry]
+  metrics:
+    - name: mrr
+      zh: MRR
+      desc: "按 plan/cohort 拆分的经常性收入"
+    - name: expansion_mrr
+      zh: 扩张收入
+      desc: "存量客户增购/升级带来的 MRR 增长"
+    - name: churned_mrr
+      zh: 流失收入
+      desc: "流失客户带走的 MRR"
+    - name: payback_months
+      zh: CAC 回收期
+      desc: "获客成本回收月数"
+    - name: logo_retention
+      zh: 客户数留存
+      desc: "客户数量留存 vs 收入留存对比"
+
+funnel:
+  source: sub_status
+  stages: [线索, 试用, 付费, 续费, 扩张]
+  key_metric_zh: "试用→付费转化率 + 续费率 + 扩张率（NRR）"
+
+data_views: [subscriptions, customers, usage]

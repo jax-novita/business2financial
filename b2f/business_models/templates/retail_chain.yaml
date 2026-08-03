@@ -1,0 +1,76 @@
+id: retail_chain
+name: Offline Retail Chain
+name_zh: 线下连锁零售
+
+taxonomy:
+  class: product
+  customer: b2c
+  revenue_model: one_time
+  industry_tags: [retail, consumer_goods, food_beverage]
+
+description: >-
+  Operates multiple physical stores that sell products directly to consumers.
+  Revenue is generated at point of sale; inventory is owned and store operations
+  are managed centrally.
+description_zh: >-
+  运营线下连锁门店，直接向消费者销售商品。公司持有库存，门店运营由总部统一管理。
+  收入来源是门店零售收入，核心挑战是单店模型和规模化复制。
+
+signals:
+  - "毛利率中等（25-45%）"
+  - "门店租金和人工是主要固定成本"
+  - "单店收入是核心 KPI"
+  - "收入有明显的节假日和周末效应"
+  - "库存和供应链管理是运营核心"
+  - "扩张节奏和新店爬坡期影响整体增速"
+  - "折旧摊销占比高于纯电商"
+
+examples:
+  - "名创优品"
+  - "屈臣氏"
+  - "永辉超市"
+  - "优衣库（实体门店）"
+
+typical_sections:
+  - "门店零售收入"
+  - "线上渠道收入"
+  - "加盟/联营收入"
+
+revenue:
+  logic: "消费者在门店购买商品时完成交易确认收入"
+  logic_zh: "消费者在门店购买商品时完成交易确认收入"
+  recurring_pct_range: null
+  concentration_typical: low
+  unit: per_transaction
+  typical_growth_driver: transaction_volume
+  secondary_drivers: [average_order_value, new_customers]
+
+cost:
+  logic: "采购成本为主，门店租金+人工+水电为辅"
+  logic_zh: "采购成本为主，门店租金+人工+水电为辅"
+  typical_cogs_rate: 0.60
+  cogs_range: [0.50, 0.75]
+  cogs_drivers: ["采购成本", "物流配送", "仓储"]
+  gross_margin_quality: moderate_compressed
+  marginal_cost: per_unit_const
+
+expense_norms:
+  sales_marketing: [0.03, 0.08]
+  rd: [0.01, 0.03]
+  g_and_a: [0.04, 0.08]
+
+unit_economics:
+  revenue_unit: "每店每月收入"
+  has_cac: false
+  has_ltv: false
+  has_payback_period: true
+  has_churn: false
+  typical_ltv_cac: null
+  typical_cac_payback: null
+
+benchmarks:
+  gross_margin: 0.38
+  operating_margin: 0.06
+  revenue_per_employee: 350000
+
+recommended_deep_dives: []

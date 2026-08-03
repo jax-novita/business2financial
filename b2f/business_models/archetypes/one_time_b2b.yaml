@@ -1,0 +1,77 @@
+id: one_time_b2b
+name: One-time B2B
+name_zh: 一次性B2B（分销/贸易/OEM/制造）
+
+taxonomy_match:
+  revenue_model: one_time
+  customer: b2b
+  class: [resale, product]
+
+revenue:
+  logic_zh: "按订单销售，赚取进销差价；一次性交易为主，可能有少量增值服务。"
+  formula_zh: "收入 = 有效订单数 × 客单价（= Σ 有效订单金额）"
+  mode: order_based
+  layers: [gross, valid, recognized, collected]
+  core_drivers:
+    - name: order_volume
+      zh: 订单量
+      desc: "有效订单数量，反映业务规模；受客户数×复购频次驱动。"
+      source: orders.count()
+    - name: avg_order_value
+      zh: 客单价
+      desc: "平均每单金额；受产品组合、大客户占比、打包销售影响。"
+      source: orders.amount.mean()
+    - name: price_discount
+      zh: 折扣/退换率
+      desc: "挂牌价→成交价的折价与退换货，直接侵蚀毛利，是核心质量变量。"
+      source: lines discount & order void rate
+  key_metrics:
+    - name: gross_order_value
+      zh: 毛订单额
+      formula: "全部订单金额合计（含取消/退款）"
+    - name: valid_order_value
+      zh: 有效订单额
+      formula: "剔除取消/退款后的订单金额"
+    - name: gross_margin_realized
+      zh: 实收毛利率
+      formula: "（成交价 - 成本价）/ 成交价"
+      benchmark: [0.10, 0.25]
+    - name: dso
+      zh: 回款天数 DSO
+      formula: "应收余额 / 日均有效收入"
+      benchmark: [30, 90]
+    - name: collection_rate
+      zh: 回款率
+      formula: "已收现金 / 有效订单额"
+
+cost:
+  logic_zh: "以采购成本（COGS）为主，来自产品目录成本价；物流仓储为辅。"
+  cogs_source: product_cost
+  margin_benchmark: [0.10, 0.25]
+  margin_quality: low_thin
+
+customer:
+  dimensions: [tier, credit, region, payment_terms, new_old]
+  metrics:
+    - name: active_customers
+      zh: 活跃客户数
+      desc: "期间内有有效订单的客户数量"
+    - name: top5_share
+      zh: Top5 客户集中度
+      desc: "前 5 大客户收入占比；>60% 为大客户依赖风险"
+    - name: avg_frequency
+      zh: 平均复购频次
+      desc: "期内客户平均下单次数"
+    - name: collection_rate
+      zh: 回款率
+      desc: "分等级/信用/付款条件的回款差异"
+    - name: new_customer_revenue_share
+      zh: 新客户收入占比
+      desc: "新拉客户贡献的收入比例，衡量获客拉动"
+
+funnel:
+  source: order_status
+  stages: [下单, 待审核, 生产中, 已发货, 已完成]
+  key_metric_zh: "订单状态转化率 + 取消/退款率（订单质量）"
+
+data_views: [orders, lines, products, customers, inventory, employees]

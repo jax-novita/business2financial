@@ -1,0 +1,108 @@
+id: dtc_brand
+name: Direct-to-Consumer Brand
+name_zh: DTC 品牌
+
+taxonomy:
+  class: product
+  customer: b2c
+  revenue_model: one_time
+  industry_tags: [ecommerce, consumer_goods, fashion, beauty, retail]
+
+description: >-
+  Consumer brand that sells primarily through its own online channels,
+  bypassing traditional retail intermediaries. Owns the full customer
+  relationship and data.
+description_zh: >-
+  直接面向消费者的品牌，通过自有渠道（官网、微信小程序、App）线上销售，
+  绕过传统零售中间环节。拥有完整的客户关系和消费数据。
+
+signals:
+  - "毛利率较高（50-70%），因为没有中间渠道分利"
+  - "营销费用占比非常高（20-40%），依靠社交媒体/精准投放获客"
+  - "复购率和客户留存是核心 KPI"
+  - "客户生命周期价值（LTV）和获客成本（CAC）是核心指标"
+  - "SKU 通常较少，专注爆品策略"
+  - "收入受营销投放节奏影响大"
+  - "自建供应链或代工生产"
+  - "品牌溢价明显"
+
+examples:
+  - "完美日记 (完美日记)"
+  - "内外 (NEIWAI)"
+  - "Allbirds"
+  - "Warby Parker"
+  - "Casper"
+
+typical_sections:
+  - "线上直营收入"
+  - "线下体验店收入（如有）"
+  - "订阅制收入（如有）"
+
+revenue:
+  logic: "通过品牌官网/App/小程序直接销售商品，减去退货和退款后确认收入"
+  logic_zh: "通过品牌官网/App/小程序直接销售商品，减去退货和退款后确认收入"
+  recurring_pct_range: null
+  concentration_typical: low
+  unit: per_transaction
+  typical_growth_driver: new_customers
+  secondary_drivers: [average_order_value, expansion_revenue]
+
+cost:
+  logic: "生产成本（代工）+ 物流履约 + 退货损耗"
+  logic_zh: "生产成本（代工）+ 物流履约 + 退货损耗"
+  typical_cogs_rate: 0.40
+  cogs_range: [0.30, 0.55]
+  cogs_drivers: ["代工采购", "物流快递", "包装", "退货损耗"]
+  gross_margin_quality: high_but_competitive
+  marginal_cost: per_unit_const
+
+expense_norms:
+  sales_marketing: [0.20, 0.40]
+  rd: [0.02, 0.05]
+  g_and_a: [0.04, 0.08]
+
+unit_economics:
+  revenue_unit: "每客户生命周期收入"
+  has_cac: true
+  has_ltv: true
+  has_payback_period: true
+  has_churn: true
+  typical_ltv_cac: [3.0, 5.0]
+  typical_cac_payback: 12
+
+benchmarks:
+  gross_margin: 0.55
+  operating_margin: 0.03
+  revenue_per_employee: 500000
+
+recommended_deep_dives: []
+
+# ---- 分析规格（模板驱动引擎用）----
+detection_signals:
+  table_names: [用户, 会员, 订单, 商品, 营销, 渠道, 售后]
+  column_names: [用户ID, 手机号, 商品, SKU, 优惠券, 渠道, 点击, 访客, 复购]
+  structural:
+    - "有用户/会员表，用户数量大（数百到百万级）"
+    - "有订单表且单笔金额较小（客单价低）"
+    - "有营销/投放相关数据（渠道、优惠、获客）"
+
+data_requirements:
+  orders:
+    name_zh: 订单
+    fields:
+      order_id: {hints: [订单编号, 订单号], type: text}
+      date:     {hints: [下单日期, 订单日期, 支付时间, 日期], type: date, required: true}
+      user:     {hints: [用户ID, 用户编号, 会员ID, 用户], type: text}
+      amount:   {hints: [订单金额, 实付, 支付金额, 金额], type: number, required: true}
+      qty:      {hints: [数量], type: number}
+      channel:  {hints: [渠道, 来源], type: enum}
+  users:
+    name_zh: 用户/会员
+    fields:
+      user:          {hints: [用户ID, 用户编号, 会员ID], type: text, required: true}
+      register_date: {hints: [注册日期, 注册时间], type: date}
+  products:
+    name_zh: 商品
+    fields:
+      product:  {hints: [商品编号, SKU, 商品], type: text}
+      category: {hints: [商品类别, 品类], type: text}

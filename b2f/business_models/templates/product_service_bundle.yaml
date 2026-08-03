@@ -1,0 +1,83 @@
+id: product_service_bundle
+name: Product + Service Bundled
+name_zh: 产品 + 服务捆绑
+
+taxonomy:
+  class: hybrid
+  customer: b2b
+  revenue_model: mixed
+  industry_tags: [manufacturing, industrial, hardware, service, equipment]
+
+description: >-
+  Provides physical equipment/products bundled with installation,
+  maintenance, and after-sales services. Revenue combines product sale
+  (one-time) and service/maintenance contracts (recurring).
+  Common in capital equipment and industrial machinery.
+description_zh: >-
+  提供设备/硬件产品 + 安装、运维和售后服务的一体化方案。
+  收入由设备销售（一次性）和服务合同（经常性）两部分组成。
+  常见于大型设备、工业机械等领域。
+
+signals:
+  - "毛利率中等（产品 20-40%，服务 40-60%）"
+  - "综合毛利率取决于产品和服务的收入占比"
+  - "服务合同续约率是重要 KPI"
+  - "设备销售波动大，服务收入稳定增长"
+  - "有一定客户粘性——设备替换成本高"
+  - "配件/耗材是稳定的后续收入来源"
+  - "售后服务团队是差异化竞争点"
+  - "新设备销售带动未来服务收入"
+
+examples:
+  - "西门子（设备+服务）"
+  - "三一重工（工程机械+售后）"
+  - "通力电梯（设备+维保）"
+  - "海康威视（安防设备+解决方案服务）"
+  - "卡特彼勒 (Caterpillar)"
+
+typical_sections:
+  - "设备/产品销售收入"
+  - "安装调试收入"
+  - "维修保养服务收入"
+  - "配件/耗材收入"
+  - "技术培训收入"
+
+revenue:
+  logic: "设备按合同销售，服务按年/次收费或包含在设备总包合同中"
+  logic_zh: "设备按合同销售，服务按年/次收费或包含在设备总包合同中"
+  recurring_pct_range: [0.15, 0.40]
+  concentration_typical: moderate
+  unit: per_project
+  typical_growth_driver: new_customers
+  secondary_drivers: [project_count, expansion_revenue]
+
+cost:
+  logic: "BOM + 制造成本 + 服务工程师团队 + 配件仓储"
+  logic_zh: "BOM + 制造成本 + 服务工程师团队 + 配件仓储"
+  typical_cogs_rate: 0.62
+  cogs_range: [0.50, 0.75]
+  cogs_drivers: ["设备 BOM", "制造成本", "服务工程师", "配件", "物流"]
+  gross_margin_quality: moderate_stable
+  marginal_cost: moderately
+
+expense_norms:
+  sales_marketing: [0.05, 0.12]
+  rd: [0.04, 0.10]
+  g_and_a: [0.05, 0.08]
+
+unit_economics:
+  revenue_unit: "每设备生命周期贡献"
+  has_cac: true
+  has_ltv: true
+  has_payback_period: true
+  has_churn: false
+  typical_ltv_cac: [4.0, 8.0]
+  typical_cac_payback: null
+
+benchmarks:
+  gross_margin: 0.38
+  operating_margin: 0.10
+  revenue_per_employee: 500000
+
+recommended_deep_dives:
+  - b2b_project_pnl

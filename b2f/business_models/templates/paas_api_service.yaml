@@ -1,0 +1,108 @@
+id: paas_api_service
+name: PaaS / API Service
+name_zh: PaaS / API 服务
+
+taxonomy:
+  class: product
+  customer: b2b
+  revenue_model: usage_based
+  industry_tags: [software, tech, cloud, infrastructure, api]
+
+description: >-
+  Provides a platform (PaaS) or API that developers and businesses integrate
+  into their own products. Revenue is based on usage volume (calls, compute
+  time, storage, or data processed).
+description_zh: >-
+  提供平台即服务 (PaaS) 或 API 接口，供开发者和企业集成使用。
+  收入按使用量计费（调用次数、计算时间、存储量或数据处理量）。
+
+signals:
+  - "毛利率高（60-80%），基础设施是主要成本"
+  - "收入随使用量波动，与客户业务规模正相关"
+  - "开发者生态是核心竞争壁垒——集成后切换成本高"
+  - "自助服务为主，销售团队较小"
+  - "有免费额度（free tier）获客"
+  - "消费基数效应——用越多越难离开"
+  - "存在平台风险——大客户可能自建替代方案"
+  - "技术文档质量和开发者体验（DX）是关键"
+
+examples:
+  - "Twilio"
+  - "Stripe"
+  - "阿里云 API"
+  - "高德地图 API"
+  - "SendGrid"
+
+typical_sections:
+  - "API 调用收入"
+  - "存储/带宽收入"
+  - "增值服务/附加模块收入"
+
+revenue:
+  logic: "按实际使用量（API 调用/计算时长/存储量/数据量）计费"
+  logic_zh: "按实际使用量（API 调用/计算时长/存储量/数据量）计费"
+  recurring_pct_range: [0.60, 0.95]
+  concentration_typical: moderate
+  unit: per_transaction
+  typical_growth_driver: transaction_volume
+  secondary_drivers: [user_base, expansion_revenue]
+
+cost:
+  logic: "云基础设施成本与使用量正相关，但单位成本递减"
+  logic_zh: "云基础设施成本与使用量正相关，但单位成本递减"
+  typical_cogs_rate: 0.30
+  cogs_range: [0.20, 0.45]
+  cogs_drivers: ["服务器/带宽", "云服务费", "API 网关", "存储"]
+  gross_margin_quality: high_sustainable
+  marginal_cost: near_zero
+
+expense_norms:
+  sales_marketing: [0.10, 0.20]
+  rd: [0.15, 0.30]
+  g_and_a: [0.05, 0.10]
+
+unit_economics:
+  revenue_unit: "每客户每月 API 调用量 × 单价"
+  has_cac: true
+  has_ltv: true
+  has_payback_period: true
+  has_churn: true
+  typical_ltv_cac: [4.0, 8.0]
+  typical_cac_payback: 12
+
+benchmarks:
+  gross_margin: 0.70
+  operating_margin: 0.12
+  revenue_per_employee: 1000000
+
+recommended_deep_dives:
+  - saas_analysis
+
+# ---- 分析规格（模板驱动引擎用）----
+detection_signals:
+  table_names: [调用, 日志, 用户, 计费, API, 用量, 网关]
+  column_names: [调用次数, 调用量, API, 接口, 请求, 计费, 单价, 用量, 开发者, 计费周期]
+  structural:
+    - "有调用/用量日志，含用户、API、调用次数、计费金额"
+    - "有计费价目表（API x 单价）"
+    - "用户为开发者/企业客户"
+
+data_requirements:
+  call_logs:
+    name_zh: 调用/用量日志
+    fields:
+      date:       {hints: [日期, 调用时间, 计费周期], type: date, required: true}
+      user:       {hints: [用户ID, 开发者, 客户], type: text}
+      api:        {hints: [API, 接口], type: text}
+      call_count: {hints: [调用次数, 调用量, 次数], type: number}
+      amount:     {hints: [金额, 费用, 计费金额], type: number, required: true}
+  users:
+    name_zh: 用户
+    fields:
+      user: {hints: [用户ID, 开发者, 客户], type: text}
+      plan: {hints: [套餐, 计划, plan], type: enum}
+  pricing:
+    name_zh: 计费价目
+    fields:
+      api:       {hints: [API, 接口], type: text}
+      unit_price: {hints: [单价, 价格], type: number}
