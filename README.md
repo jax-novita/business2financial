@@ -14,6 +14,11 @@ pip install -r requirements.txt
 export B2F_API_KEY=sk-xxx
 export B2F_MODEL=gpt-4o-mini
 
+# 也可指向任意 OpenAI 兼容接口，例如 Novita：
+# export B2F_API_KEY=<NOVITA_API_KEY>
+# export B2F_API_URL=https://api.novita.ai/openai/v1/chat/completions
+# export B2F_MODEL=deepseek/deepseek-v3.2-exp
+
 # 3. 首次配置
 b2f init --company "XX制造" --industry manufacturing \
   --sales 销售收入.csv --cost 成本.csv --expense 费用.csv

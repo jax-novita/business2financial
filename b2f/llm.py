@@ -86,6 +86,9 @@ def call_llm(
         headers={
             "Content-Type": "application/json",
             "Authorization": f"Bearer {api_key}",
+            # urllib's default UA is blocked by some OpenAI-compatible providers
+            # (e.g. Cloudflare bot protection); a real UA avoids a false 403.
+            "User-Agent": "business2financial/1.0",
         },
         method="POST",
     )
